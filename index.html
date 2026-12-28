@@ -100,8 +100,8 @@ async function loadAirports(){for(const a of Object.values(A))a.s=3;$("saved").t
 const u="https://davidmegginson.github.io/ourairports-data/airports.csv";try{localStorage.removeItem("apts")}catch(e){}
 try{let c,res;try{c=await caches.open("airports");res=await c.match(u)}catch(e){}
 if(!res){res=await fetch(u,{signal:AbortSignal.timeout(90000)});if(!res.ok)throw 0;try{await c.put(u,res.clone())}catch(e){}}
-const rows=csv(await res.text()),h=rows.shift(),n=new Intl.DisplayNames(["en"],{type:"region"}),col=k=>h.indexOf(k),[T,I,C,D,N,K,X,Y]=["type","iata_code","icao_code","ident","name","iso_country","longitude_deg","latitude_deg"].map(col),size={large_airport:3,medium_airport:2,small_airport:1,heliport:1,seaplane_base:1,balloonport:1};
-for(const r of rows){const z=size[r[T]],code=r[I]||r[C]||r[D];if(!z||!code)continue;let k=r[K];try{k=n.of(k)}catch(e){}A[code]={n:r[N],k,x:+r[X],y:+r[Y],s:z}}}catch(e){$("err").textContent="Couldn’t load the full airport list. Check your connection and refresh."}}
+const rows=csv(await res.text()),h=rows.shift(),n=new Intl.DisplayNames(["en"],{type:"region"}),col=k=>h.indexOf(k),[T,I,C,D,N,K,X,Y]=["type","iata_code","icao_code","ident","name","iso_country","longitude_deg","latitude_deg"].map(col),size={large_airport:3,medium_airport:2,small_airport:1},S_=col("scheduled_service"),CARGO=["LCK","RFD","AFW","ILN","VCV","HHN","XCR","LGG","LEJ"];
+for(const r of rows){const z=size[r[T]],code=r[I]||r[C]||r[D];if(!z||!r[I]||!(r[S_]=="yes"||z==3||CARGO.includes(code)))continue;let k=r[K];try{k=n.of(k)}catch(e){}A[code]={n:r[N],k,x:+r[X],y:+r[Y],s:z}}}catch(e){$("err").textContent="Couldn’t load the full airport list. Check your connection and refresh."}}
 $("go").onclick=()=>{const nm=$("nm").value.trim(),ic=$("ic").value.trim().toUpperCase(),ia=$("ia").value.trim().toUpperCase();
 if(!nm||!/^[A-Z]{3}$/.test(ic)||!/^[A-Z0-9]{2}$/.test(ia))return $("err").textContent="Add a name, a 3-letter ICAO code and a 2-character flight code.";
 S=structuredClone(S0);if(spare){S.liv=spare;spare=null}S.id=Date.now();S.al={ic,ia,hub:$("hub").value};S.liv.name=nm;save();init()};
