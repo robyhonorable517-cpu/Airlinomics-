@@ -20,7 +20,7 @@ input[type=text],input[type=number],select{border-radius:10px;padding:9px 10px;b
 #res button{display:block;width:100%;text-align:left;background:var(--b);color:var(--t);font-weight:400;margin:0 0 4px}
 #go{width:100%;margin:6px 0 0;padding:13px}#err:empty{display:none}
 #saved p{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid #8883;border-radius:12px;padding:8px 10px}
-body.game button[data-t],body.game #menu{background:var(--c);color:var(--t);border-radius:999px}</style>
+body.game button[data-t],body.game #menu{background:var(--c);color:var(--t);border-radius:999px}#gl+p{font-size:9px;line-height:1.3;opacity:.85}#gl+p small{font-size:9px}#gl+p img{height:14px;vertical-align:middle}</style>
 <main><section id="setup" hidden><div class="brand">✈ Airlinomics</div><div id="saved"></div><h2>New airline</h2>
 <div class="seg"><button type="button" data-m="career">Career<small>Start with £5m</small></button><button type="button" data-m="sandbox">Sandbox<small>Unlimited money</small></button></div>
 <label class="f">Airline name<input type="text" id="nm" maxlength="24" placeholder="Sky Airways"></label>
@@ -99,12 +99,12 @@ const h=A[S.al.hub],dot=(a,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(px(a.x),
 for(const p of S.planes)if(p.r){c.beginPath();c.moveTo(px(h.x),py(h.y));c.lineTo(px(A[p.r].x),py(A[p.r].y));c.stroke()}
 for(const k of reach())if(A[k].s==3)dot(A[k],"#c0392b",6);dot(h,"#111",10)}
 $("map").onclick=e=>{const q=e.target.getBoundingClientRect(),x=(e.clientX-q.left)*1440/q.width,y=(e.clientY-q.top)*720/q.height;let best,bd=30*Math.max(1,720/q.width);for(const k of reach()){const d=Math.hypot(px(A[k].x)-x,py(A[k].y)-y);if(d<bd){bd=d;best=k}}if(best)pick(best)};
-function pick(k){const p=S.planes.find(p=>!p.r&&dist(k)<=T(p).rg);if(p){p.r=k;p.f=fair(dist(k));save();fleet();map()}msg.textContent=A[k].n+", "+dist(k)+" km. "+(p?"Route added.":"Lease a plane or free one up in Fleet first.")}
+function pick(k){const p=S.planes.find(p=>!p.r&&dist(k)<=T(p).rg);if(p){p.r=k;p.f=fair(dist(k));save();fleet();map()}msg.textContent=A[k].n+", "+dist(k)+" km. "+(p?"Route added.":"You need a free plane with enough range.")}
 let gl,ready;
 const pt=k=>[A[k].x,A[k].y],fc=f=>({type:"FeatureCollection",features:f}),feat=(type,coordinates,p)=>({type:"Feature",properties:p||{},geometry:{type,coordinates}});
 function map(){flat();if(ready)update();else if(!gl)start()}
 function update(){const h=S.al.hub;gl.getSource("routes").setData(fc(S.planes.filter(p=>p.r).map(p=>feat("LineString",[pt(h),pt(p.r)]))));
-gl.getSource("dots").setData(fc([...reach(),h].map(k=>feat("Point",pt(k),{k,hub:k==h,s:k==h?3:A[k].s}))));gl.setPaintProperty("routes","line-color",S.liv.tail)}
+gl.getSource("dots").setData(fc(Object.keys(A).map(k=>feat("Point",pt(k),{k,hub:k==h,s:k==h?3:A[k].s}))));gl.setPaintProperty("routes","line-color",S.liv.tail)}
 function sun(){const d=Date.now()/864e5-10957.5,q=Math.PI/180,g=(357.529+.98560028*d)*q,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*q,e=23.439*q;
 return{dec:Math.asin(Math.sin(e)*Math.sin(L)),lon:Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/q-(280.46061837+360.98564736629*d)}}
 function dark(lon,lat,s){const q=Math.PI/180,h=Math.sin(lat*q)*Math.sin(s.dec)+Math.cos(lat*q)*Math.cos(s.dec)*Math.cos((lon-s.lon)*q);return Math.max(0,Math.min(1,(.02-h)/.14))}
@@ -115,23 +115,36 @@ const mx=m.getContext("2d"),px=mx.createImageData(32,32),s=sun();for(let j=0;j<3
 mx.putImageData(px,0,0);const g=c.getContext("2d");g.drawImage(img,0,0,256,256);g.globalCompositeOperation="destination-in";g.drawImage(m,0,0,256,256);
 const out=await new Promise(o=>c.toBlob(o));return{data:await out.arrayBuffer()}}
 function pin(col){const c=document.createElement("canvas");c.width=40;c.height=52;const g=c.getContext("2d");g.fillStyle=col;g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.moveTo(20,49);g.bezierCurveTo(12,36,4,29,4,19);g.arc(20,19,16,Math.PI,0);g.bezierCurveTo(36,29,28,36,20,49);g.fill();g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(20,19,6,0,7);g.fill();return g.getImageData(0,0,40,52)}
-const seenAir={},lights=[];let busy;
-async function airportLights(){if(!ready||busy||gl.getZoom()<12)return;const c=gl.getCenter();if(!dark(c.lng,c.lat,sun()))return;const b=gl.getBounds(),key=c.lat.toFixed(2)+","+c.lng.toFixed(2);if(seenAir[key])return;busy=1;
-try{const box=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].join(),r=await fetch("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(`[out:json][timeout:25];way["aeroway"~"^(runway|taxiway)$"](${box});out geom;`));if(!r.ok)throw 0;
-for(const w of (await r.json()).elements)if(!seenAir[w.id]){seenAir[w.id]=1;lights.push(feat("LineString",w.geometry.map(p=>[p.lon,p.lat]),{t:w.tags.aeroway}))}seenAir[key]=1;showLights()}catch(e){msg.textContent="Airport lights couldn’t load. Move the map to try again."}busy=0}
-function showLights(){const s=sun();gl.getSource("lights").setData(fc(lights.filter(f=>dark(...f.geometry.coordinates[0],s)>0)))}
+const big={};
+function parent(x,y){const k=x+"/"+y;return big[k]||(big[k]=fetch(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/8/${y}/${x}.png`).then(r=>{if(!r.ok)throw new Error("tile");return r.blob()}).then(createImageBitmap).catch(e=>{delete big[k];throw e}))}
+const latOf=(y,n)=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;
+async function cityTile(req){const [kind,path]=req.url.split("://"),[z,x,y]=path.split("?")[0].split("/").map(Number),n=2**z,c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d"),d=dark((x+.5)/n*360-180,latOf(y+.5,n),sun());
+if(d>0&&kind=="dim"){g.fillStyle=`rgba(6,9,18,${.74*d})`;g.fillRect(0,0,256,256)}
+if(d>0&&kind=="spark"){const f=2**(z-8),img=await parent(Math.floor(x/f),Math.floor(y/f)),m=document.createElement("canvas");m.width=m.height=44;const s=m.getContext("2d",{willReadFrequently:true});s.drawImage(img,(x%f)*img.width/f,(y%f)*img.height/f,img.width/f,img.height/f,0,0,44,44);const px=s.getImageData(0,0,44,44).data;
+for(let j=0;j<44;j++)for(let i=0;i<44;i++){const o=(j*44+i)*4,b=Math.max(0,((px[o]+px[o+1])/2-45)/190);let h=(Math.imul(x*44+i,374761393)+Math.imul(y*44+j,668265263))>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;const r=n=>((h>>>n)&255)/255;if(r(0)>b*.9)continue;
+const X=(i+r(8))*256/44,Y=(j+r(16))*256/44,col=r(24)>.8?"255,244,220":"255,178,70";for(const [rad,a] of [[3.2,.22],[1.1,1]]){g.fillStyle=`rgba(${col},${a*d})`;g.beginPath();g.arc(X,Y,rad,0,7);g.fill()}}}
+return{data:await(await new Promise(o=>c.toBlob(o))).arrayBuffer()}}
+const seenAir={},seenArea={},lights=[];let busy;
+function lightWay(w){const out=[],run=w.tags.aeroway=="runway",p=w.geometry,M=111320,put=(o,n,e,col,r)=>out.push({type:"Feature",properties:{col,r,at:[o.lon,o.lat]},geometry:{type:"Point",coordinates:[o.lon+e/(M*Math.cos(o.lat*Math.PI/180)),o.lat+n/M]}});
+const vec=(a,b)=>{const n=(b.lat-a.lat)*M,e=(b.lon-a.lon)*M*Math.cos(a.lat*Math.PI/180),l=Math.hypot(n,e)||1;return{n:n/l,e:e/l,l}};
+let next=0;for(let i=1;i<p.length;i++){const a=p[i-1],v=vec(a,p[i]),step=run?50:30;for(;next<v.l;next+=step){const n=v.n*next,e=v.e*next,side=run?24:11;put(a,n,e,run?"#fff":"#3dff74",1);for(const k of [-1,1])put(a,n-v.e*side*k,e+v.n*side*k,run?"#fff6dc":"#3f86ff",1)}next-=v.l}
+if(run&&p.length>1)for(const [end,other] of [[p[0],p[1]],[p.at(-1),p.at(-2)]]){const v=vec(other,end);for(let k=-4;k<=4;k++)put(end,-v.e*k*6,v.n*k*6,"#3dff74",1.3);for(let m=60;m<=900;m+=60){put(end,v.n*m,v.e*m,"#fff",1.4);if(m<=300)for(const k of [-12,12])put(end,v.n*m-v.e*k,v.e*m+v.n*k,"#ff4438",1.2)}}
+return out}
+async function airportLights(){if(!ready||busy||gl.getZoom()<10.8)return;const c=gl.getCenter();if(!dark(c.lng,c.lat,sun()))return;const key=c.lat.toFixed(2)+","+c.lng.toFixed(2);if(seenArea[key])return;busy=1;
+const q=`[out:json][timeout:25];way["aeroway"~"^(runway|taxiway)$"](around:6000,${c.lat},${c.lng});out geom;`;let data;
+for(const u of ["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter"]){try{const r=await fetch(u,{method:"POST",body:new URLSearchParams({data:q}),signal:AbortSignal.timeout(30000)});if(!r.ok)continue;data=await r.json();break}catch(e){}}
+if(data){seenArea[key]=1;for(const w of data.elements)if(!seenAir[w.id]&&w.geometry){seenAir[w.id]=1;lights.push(...lightWay(w))}showLights()}else msg.textContent="Airport lights couldn’t load. Move the map to try again.";busy=0}
+function showLights(){const s=sun();gl.getSource("lights").setData(fc(lights.filter(f=>dark(...f.properties.at,s)>0)))}
 function nightSetup(){gl.addImage("pin",pin("#2f7fbf"),{pixelRatio:2});gl.addImage("hub",pin("#e8a317"),{pixelRatio:2});
-gl.addSource("night",{type:"raster",tiles:["night://{z}/{x}/{y}"],tileSize:256,maxzoom:8});
-gl.addLayer({id:"night",type:"raster",source:"night",paint:{"raster-opacity":["interpolate",["linear"],["zoom"],8,.88,12,.6]}},"routes");
+const fade=(a,x,b,y)=>["interpolate",["linear"],["zoom"],a,x,b,y];
+for(const [id,url,max,min,op] of [["night","night",8,0,fade(8,.88,10,0)],["dim","dim",12,8,fade(8,0,10,1)],["spark","spark",15,8,fade(8.5,0,10,1)]]){gl.addSource(id,{type:"raster",tiles:[url+"://{z}/{x}/{y}"],tileSize:256,minzoom:min,maxzoom:max});gl.addLayer({id,type:"raster",source:id,minzoom:min,...(id=="night"?{maxzoom:10}:{}),paint:{"raster-opacity":op}},"routes")}
 gl.addSource("lights",{type:"geojson",data:fc([])});
-const dots=(id,t,color,width,extra)=>gl.addLayer({id,type:"line",source:"lights",minzoom:12,filter:["==",["get","t"],t],layout:{"line-cap":"round"},paint:{"line-color":color,"line-width":["interpolate",["linear"],["zoom"],12,width/2,17,width*1.5],"line-dasharray":[0,3],...extra}},"routes");
-const gap={"line-gap-width":["interpolate",["exponential",2],["zoom"],12,2,17,50]};
-dots("tx-edge","taxiway","#3b82ff",2.5,gap);dots("tx-mid","taxiway","#35ff6a",2.5);
-dots("rw-edge","runway","#fff",3.5,{"line-gap-width":["interpolate",["exponential",2],["zoom"],12,3,17,100]});dots("rw-mid","runway","#fff",2.5);
-gl.on("moveend",airportLights);setInterval(()=>{gl.getSource("night").setTiles(["night://{z}/{x}/{y}?"+Date.now()]);showLights()},3e5);airportLights()}
+const rad=k=>["interpolate",["exponential",1.6],["zoom"],11,["*",["get","r"],.6*k],17,["*",["get","r"],3.5*k]];
+for(const [id,k,o,blur] of [["halo",2.8,.35,1],["bulb",1,1,.15]])gl.addLayer({id,type:"circle",source:"lights",minzoom:10.8,paint:{"circle-color":["get","col"],"circle-radius":rad(k),"circle-opacity":o,"circle-blur":blur}},"routes");
+gl.on("moveend",airportLights);setInterval(()=>{for(const [id,u] of [["night","night"],["dim","dim"],["spark","spark"]])gl.getSource(id).setTiles([u+"://{z}/{x}/{y}?"+Date.now()]);showLights()},3e5);airportLights()}
 function start(){const box=$("gl"),fail=()=>{if(!ready){box.hidden=true;$("map").hidden=false}};
 try{box.hidden=false;const empty={type:"geojson",data:fc([])};
-maplibregl.addProtocol("night",nightTile);gl=new maplibregl.Map({container:box,center:pt(S.al.hub),zoom:2,attributionControl:false,style:{version:8,sources:{sat:{type:"raster",tiles:["https://api.maptiler.com/maps/satellite/{z}/{x}/{y}.jpg?key=ftmYs1wL1F5e79qFuLQ4"],tileSize:512,maxzoom:19},routes:empty,dots:empty},layers:[
+maplibregl.addProtocol("night",nightTile);maplibregl.addProtocol("dim",cityTile);maplibregl.addProtocol("spark",cityTile);gl=new maplibregl.Map({container:box,center:pt(S.al.hub),zoom:2,attributionControl:false,style:{version:8,sources:{sat:{type:"raster",tiles:["https://api.maptiler.com/maps/satellite/{z}/{x}/{y}.jpg?key=ftmYs1wL1F5e79qFuLQ4"],tileSize:512,maxzoom:19},routes:empty,dots:empty},layers:[
 {id:"sea",type:"background",paint:{"background-color":"#9cc3e6"}},{id:"sat",type:"raster",source:"sat"},
 {id:"routes",type:"line",source:"routes",paint:{"line-width":2}},
 ...[[3,0],[2,5.5],[1,7.5]].map(([z,min])=>({id:"d"+z,type:"symbol",source:"dots",minzoom:min,filter:["==",["get","s"],z],layout:{"icon-image":["case",["get","hub"],"hub","pin"],"icon-anchor":"bottom","icon-allow-overlap":true,"icon-size":["interpolate",["linear"],["zoom"],1,.45,6,.8,12,1]}}))]}});
