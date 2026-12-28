@@ -11,7 +11,7 @@ input,select{font:inherit;max-width:100%}input[type=text],input[type=number],sel
 <label>ICAO code (3 letters) <input type="text" id="ic" maxlength="3" size="4"></label><label>Flight number code (2) <input type="text" id="ia" maxlength="2" size="3"></label></p>
 <button id="go">Start airline</button><p id="err"></p></section>
 <div id="game" hidden><section><h2 id="hd"></h2><div id="stat"></div><button data-t="map">Map</button><button data-t="fleet">Fleet</button><button data-t="liv">Livery</button><button id="menu">My airlines</button><p id="msg"></p></section>
-<section id="t-map"><div id="gl" hidden></div><p><a href="https://www.maptiler.com" target="_blank" rel="noopener"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo" height="22"></a> <small>© <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">MapTiler</a></small></p><canvas id="map" width="1440" height="720"></canvas><p>Tap a red dot to give that route to a plane with none. Dots are places your planes can reach from your hub.</p></section>
+<section id="t-map"><div style="position:relative"><div id="gl" hidden></div><p style="position:absolute;left:6px;bottom:4px;margin:0;z-index:2;background:#fffc;color:#000;border-radius:6px;padding:1px 6px"><a href="https://www.maptiler.com" target="_blank" rel="noopener"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo" height="16"></a> <small>Airports: OurAirports · © <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">MapTiler</a></small></p></div><canvas id="map" width="1440" height="720"></canvas><p>Tap a red dot to give that route to a plane with none. Zoom in to see smaller airports.</p></section>
 <section id="t-liv"><h2>Livery editor</h2><canvas id="cv" width="1800" height="500"></canvas><div id="ed"></div></section>
 <section id="t-fleet"><h2>Your fleet</h2><button id="lease">Lease a plane (£1m deposit)</button><button id="next">Fly one day ▶</button><div id="fleet"></div></section></div></main>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script><script>
@@ -58,9 +58,10 @@ const money=n=>(n<0?"-":"")+"£"+Math.abs(Math.round(n)).toLocaleString("en-GB")
 const fair=d=>Math.round(30+d*.09);
 function head(){$("hd").textContent=S.al?S.liv.name+" · "+S.al.ic+" · "+S.al.hub:"";$("stat").textContent="Day "+S.day+" · Cash "+money(S.cash)+" · Planes "+S.planes.length}
 function fleet(){const F=$("fleet");F.innerHTML=S.planes.length?"":"No planes yet. Lease one to get started.";S.planes.forEach((p,n)=>{const d=document.createElement("p"),s=document.createElement("select"),i=document.createElement("input");
-s.add(new Option("Choose a route",""));for(const k of reach())s.add(new Option(S.al.hub+" – "+A[k].n+" ("+dist(k)+" km)",k));s.value=p.r;i.type="number";i.min=1;i.value=p.f;i.style.width="80px";
+s.add(new Option("Choose a route",""));for(const k of reach().filter(k=>A[k].s==3||k==p.r).sort((a,b)=>dist(a)-dist(b)))s.add(new Option(S.al.hub+" – "+A[k].n+" ("+dist(k)+" km)",k));s.value=p.r;i.type="number";i.min=1;i.value=p.f;i.style.width="80px";
 s.onchange=()=>{p.r=s.value;p.f=p.r?fair(dist(p.r)):0;save();fleet()};i.onchange=()=>{p.f=Math.max(1,+i.value||1);save()};
-d.append(S.al.ia+(101+n)+" ("+S.al.ic+") ",s," Fare £",i," "+(p.last||""));F.append(d)})}
+const q=document.createElement("input");q.type="text";q.size=8;q.placeholder="or code";q.onchange=()=>{const k=q.value.trim().toUpperCase();if(!A[k]||k==S.al.hub||dist(k)>6500){msg.textContent="No airport with that code within range.";return}p.r=k;p.f=fair(dist(k));save();fleet()};
+d.append(S.al.ia+(101+n)+" ("+S.al.ic+") ",s," ",q," Fare £",i," "+(p.last||""));F.append(d)})}
 $("lease").onclick=()=>{if(S.cash<1e6)return msg.textContent="Not enough cash for the deposit.";S.cash-=1e6;S.planes.push({r:"",f:0});msg.textContent="New plane added. Give it a route.";save();head();fleet()};
 $("next").onclick=()=>{let total=0;S.planes.forEach(p=>{let profit=-6000,seats=0;const km=p.r?dist(p.r):0;if(km){const want=175*Math.pow(fair(km)/p.f,2)*(.85+Math.random()*.3);seats=Math.min(180,Math.round(want));profit+=2*seats*p.f-(km*2*9+1500)}total+=profit;p.last="Last day: "+seats+"/180 seats, "+money(profit)});S.cash+=total;S.day++;msg.textContent="Day’s result: "+money(total)+(S.cash<0?" — you’re in debt! Raise profits or start a new airline.":"");save();head();fleet()};
 $("menu").onclick=()=>{save();S=structuredClone(S0);menu()};
@@ -74,29 +75,36 @@ const px=x=>(x+180)*4,py=y=>(90-y)*4;
 function flat(){const c=$("map").getContext("2d");c.fillStyle="#9cc3e6";c.fillRect(0,0,1440,720);c.fillStyle="#8fb77a";for(const p of W){c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(px(p[i]),py(p[i+1]));c.fill()}
 const h=A[S.al.hub],dot=(a,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(px(a.x),py(a.y),r,0,7);c.fill()};c.strokeStyle=S.liv.tail;c.lineWidth=3;
 for(const p of S.planes)if(p.r){c.beginPath();c.moveTo(px(h.x),py(h.y));c.lineTo(px(A[p.r].x),py(A[p.r].y));c.stroke()}
-for(const k of reach())dot(A[k],"#c0392b",6);dot(h,"#111",10)}
+for(const k of reach())if(A[k].s==3)dot(A[k],"#c0392b",6);dot(h,"#111",10)}
 $("map").onclick=e=>{const q=e.target.getBoundingClientRect(),x=(e.clientX-q.left)*1440/q.width,y=(e.clientY-q.top)*720/q.height;let best,bd=30*Math.max(1,720/q.width);for(const k of reach()){const d=Math.hypot(px(A[k].x)-x,py(A[k].y)-y);if(d<bd){bd=d;best=k}}if(best)pick(best)};
 function pick(k){const p=S.planes.find(p=>!p.r);if(p){p.r=k;p.f=fair(dist(k));save();fleet();map()}msg.textContent=A[k].n+", "+dist(k)+" km. "+(p?"Route added.":"Lease a plane or free one up in Fleet first.")}
 let gl,ready;
 const pt=k=>[A[k].x,A[k].y],fc=f=>({type:"FeatureCollection",features:f}),feat=(type,coordinates,p)=>({type:"Feature",properties:p||{},geometry:{type,coordinates}});
 function map(){flat();if(ready)update();else if(!gl)start()}
 function update(){const h=S.al.hub;gl.getSource("routes").setData(fc(S.planes.filter(p=>p.r).map(p=>feat("LineString",[pt(h),pt(p.r)]))));
-gl.getSource("dots").setData(fc([...reach(),h].map(k=>feat("Point",pt(k),{k,hub:k==h}))));gl.setPaintProperty("routes","line-color",S.liv.tail)}
+gl.getSource("dots").setData(fc([...reach(),h].map(k=>feat("Point",pt(k),{k,hub:k==h,s:k==h?3:A[k].s}))));gl.setPaintProperty("routes","line-color",S.liv.tail)}
 function start(){const box=$("gl"),fail=()=>{if(!ready){box.hidden=true;$("map").hidden=false}};
 try{box.hidden=false;const empty={type:"geojson",data:fc([])};
 gl=new maplibregl.Map({container:box,center:pt(S.al.hub),zoom:2,attributionControl:false,style:{version:8,sources:{sat:{type:"raster",tiles:["https://api.maptiler.com/maps/satellite/{z}/{x}/{y}.jpg?key=ftmYs1wL1F5e79qFuLQ4"],tileSize:512,maxzoom:19},routes:empty,dots:empty},layers:[
 {id:"sea",type:"background",paint:{"background-color":"#9cc3e6"}},{id:"sat",type:"raster",source:"sat"},
 {id:"routes",type:"line",source:"routes",paint:{"line-width":2}},
-{id:"dots",type:"circle",source:"dots",paint:{"circle-radius":["case",["get","hub"],9,7],"circle-color":["case",["get","hub"],"#111","#c0392b"],"circle-stroke-width":1,"circle-stroke-color":"#fff"}}]}});
+...[[3,0,3],[2,4,3],[1,6,2.5]].map(([z,min,r])=>({id:"d"+z,type:"circle",source:"dots",minzoom:min,filter:["==",["get","s"],z],paint:{"circle-radius":["interpolate",["linear"],["zoom"],1,r,8,r*2.5],"circle-color":["case",["get","hub"],"#111","#c0392b"],"circle-stroke-width":1,"circle-stroke-color":"#fff"}}))]}});
 gl.on("load",()=>{ready=true;box.hidden=false;$("map").hidden=true;gl.resize();update()});
-gl.on("click","dots",e=>{const p=e.features[0].properties;if(!p.hub)pick(p.k)});setTimeout(fail,8000)}catch(e){fail()}}
+for(const z of [1,2,3])gl.on("click","d"+z,e=>{const p=e.features[0].properties;if(!p.hub)pick(p.k)});setTimeout(fail,8000)}catch(e){fail()}}
 function tab(t){for(const k of ["map","fleet","liv"])$("t-"+k).hidden=k!=t;if(t=="map"){map();if(ready)gl.resize()}if(t=="liv")draw();msg.textContent=""}
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));
-const hubs=()=>{$("hub").innerHTML="";for(const c in A)if(A[c].k==$("co").value)$("hub").add(new Option(A[c].n+" ("+c+")",c))};
-[...new Set(Object.values(A).map(a=>a.k))].sort().forEach(k=>$("co").add(new Option(k,k)));$("co").value="United Kingdom";$("co").onchange=hubs;hubs();
+const hubs=()=>{$("hub").innerHTML="";Object.keys(A).filter(c=>A[c].k==$("co").value).sort((a,b)=>A[b].s-A[a].s||A[a].n.localeCompare(A[b].n)).forEach(c=>$("hub").add(new Option(A[c].n+" ("+c+")",c)))};
+function fillCountries(){$("co").innerHTML="";[...new Set(Object.values(A).map(a=>a.k))].sort().forEach(k=>$("co").add(new Option(k,k)));$("co").value="United Kingdom";$("co").onchange=hubs;hubs()}
+function csv(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
+async function loadAirports(){for(const a of Object.values(A))a.s=3;$("saved").textContent="Loading all airports… this can take a minute.";$("setup").hidden=false;
+const u="https://davidmegginson.github.io/ourairports-data/airports.csv";try{localStorage.removeItem("apts")}catch(e){}
+try{let c,res;try{c=await caches.open("airports");res=await c.match(u)}catch(e){}
+if(!res){res=await fetch(u,{signal:AbortSignal.timeout(90000)});if(!res.ok)throw 0;try{await c.put(u,res.clone())}catch(e){}}
+const rows=csv(await res.text()),h=rows.shift(),n=new Intl.DisplayNames(["en"],{type:"region"}),col=k=>h.indexOf(k),[T,I,C,D,N,K,X,Y]=["type","iata_code","icao_code","ident","name","iso_country","longitude_deg","latitude_deg"].map(col),size={large_airport:3,medium_airport:2,small_airport:1,heliport:1,seaplane_base:1,balloonport:1};
+for(const r of rows){const z=size[r[T]],code=r[I]||r[C]||r[D];if(!z||!code)continue;let k=r[K];try{k=n.of(k)}catch(e){}A[code]={n:r[N],k,x:+r[X],y:+r[Y],s:z}}}catch(e){$("err").textContent="Couldn’t load the full airport list. Check your connection and refresh."}}
 $("go").onclick=()=>{const nm=$("nm").value.trim(),ic=$("ic").value.trim().toUpperCase(),ia=$("ia").value.trim().toUpperCase();
 if(!nm||!/^[A-Z]{3}$/.test(ic)||!/^[A-Z0-9]{2}$/.test(ia))return $("err").textContent="Add a name, a 3-letter ICAO code and a 2-character flight code.";
 S=structuredClone(S0);if(spare){S.liv=spare;spare=null}S.id=Date.now();S.al={ic,ia,hub:$("hub").value};S.liv.name=nm;save();init()};
-function init(){$("setup").hidden=true;$("game").hidden=false;if(ready)gl.jumpTo({center:pt(S.al.hub),zoom:2});editor();head();fleet();setLogo();tab("map")}
-Promise.all(Object.keys(L).map(k=>new Promise(r=>{const i=new Image;i.onload=r;i.src=L[k][2];I[k]=i}))).then(menu);
+function init(){if(!A[S.al.hub]){$("err").textContent="Couldn’t load that airport. Check your connection and refresh.";return}$("setup").hidden=true;$("game").hidden=false;if(ready)gl.jumpTo({center:pt(S.al.hub),zoom:2});editor();head();fleet();setLogo();tab("map")}
+Promise.all(Object.keys(L).map(k=>new Promise(r=>{const i=new Image;i.onload=r;i.src=L[k][2];I[k]=i}))).then(loadAirports).then(()=>{fillCountries();menu()});
 </script></html>
