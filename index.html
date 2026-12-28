@@ -105,7 +105,7 @@ let gl,ready;
 const pt=k=>[A[k].x,A[k].y],fc=f=>({type:"FeatureCollection",features:f}),feat=(type,coordinates,p)=>({type:"Feature",properties:p||{},geometry:{type,coordinates}});
 function map(){flat();if(ready)update();else if(!gl)start()}
 function update(){const h=S.al.hub;gl.getSource("routes").setData(fc(S.planes.filter(p=>p.r).map(p=>feat("LineString",[pt(h),pt(p.r)]))));
-gl.getSource("dots").setData(fc(Object.keys(A).map(k=>feat("Point",pt(k),{k,hub:k==h,s:k==h?3:A[k].s}))));gl.setPaintProperty("routes","line-color",S.liv.tail)}
+gl.getSource("dots").setData(fc(Object.keys(A).map(k=>feat("Point",pt(k),{k,hub:k==h,s:k==h||MAJOR.has(k)?4:A[k].s}))));gl.setPaintProperty("routes","line-color",S.liv.tail)}
 function sun(){const d=Date.now()/864e5-10957.5,q=Math.PI/180,g=(357.529+.98560028*d)*q,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*q,e=23.439*q;
 return{dec:Math.asin(Math.sin(e)*Math.sin(L)),lon:Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/q-(280.46061837+360.98564736629*d)}}
 function dark(lon,lat,s){const q=Math.PI/180,h=Math.sin(lat*q)*Math.sin(s.dec)+Math.cos(lat*q)*Math.cos(s.dec)*Math.cos((lon-s.lon)*q);return Math.max(0,Math.min(1,(.02-h)/.14))}
@@ -115,7 +115,7 @@ const img=await createImageBitmap(await r.blob()),c=document.createElement("canv
 const mx=m.getContext("2d"),px=mx.createImageData(32,32),s=sun();for(let j=0;j<32;j++)for(let i=0;i<32;i++){const lon=(x+(i+.5)/32)/n*360-180,lat=Math.atan(Math.sinh(Math.PI*(1-2*(y+(j+.5)/32)/n)))*180/Math.PI;px.data[(j*32+i)*4+3]=255*dark(lon,lat,s)}
 mx.putImageData(px,0,0);const g=c.getContext("2d");g.drawImage(img,0,0,256,256);g.globalCompositeOperation="destination-in";g.drawImage(m,0,0,256,256);
 const out=await new Promise(o=>c.toBlob(o));return{data:await out.arrayBuffer()}}
-function pin(col){const c=document.createElement("canvas");c.width=40;c.height=52;const g=c.getContext("2d");g.fillStyle=col;g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.moveTo(20,49);g.bezierCurveTo(12,36,4,29,4,19);g.arc(20,19,16,Math.PI,0);g.bezierCurveTo(36,29,28,36,20,49);g.fill();g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(20,19,6,0,7);g.fill();return g.getImageData(0,0,40,52)}
+function pin(col){const c=document.createElement("canvas");c.width=c.height=44;const g=c.getContext("2d");g.fillStyle=col;g.beginPath();g.arc(22,22,14,0,7);g.fill();g.strokeStyle="#fff";g.lineWidth=3;g.setLineDash([17,5]);g.beginPath();g.arc(22,22,19,0,7);g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(22,22,5,0,7);g.fill();return g.getImageData(0,0,44,44)}
 const big={};
 function parent(x,y){const k=x+"/"+y;return big[k]||(big[k]=fetch(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/8/${y}/${x}.png`).then(r=>{if(!r.ok)throw new Error("tile");return r.blob()}).then(createImageBitmap).catch(e=>{delete big[k];throw e}))}
 const latOf=(y,n)=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;
@@ -125,26 +125,25 @@ if(d>0&&kind=="spark"){const f=2**(z-8),img=await parent(Math.floor(x/f),Math.fl
 for(let j=0;j<44;j++)for(let i=0;i<44;i++){const o=(j*44+i)*4,b=Math.max(0,((px[o]+px[o+1])/2-45)/190);let h=(Math.imul(x*44+i,374761393)+Math.imul(y*44+j,668265263))>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;const r=n=>((h>>>n)&255)/255;if(r(0)>b*.9)continue;
 const X=(i+r(8))*256/44,Y=(j+r(16))*256/44,col=r(24)>.8?"255,244,220":"255,178,70";for(const [rad,a] of [[3.2,.22],[1.1,1]]){g.fillStyle=`rgba(${col},${a*d})`;g.beginPath();g.arc(X,Y,rad,0,7);g.fill()}}}
 return{data:await(await new Promise(o=>c.toBlob(o))).arrayBuffer()}}
-const seenAir={},seenArea={},lights=[];let busy;
-function lightWay(w){const out=[],run=w.tags.aeroway=="runway",p=w.geometry,M=111320,put=(o,n,e,col,r)=>out.push({type:"Feature",properties:{col,r,at:[o.lon,o.lat]},geometry:{type:"Point",coordinates:[o.lon+e/(M*Math.cos(o.lat*Math.PI/180)),o.lat+n/M]}});
-const vec=(a,b)=>{const n=(b.lat-a.lat)*M,e=(b.lon-a.lon)*M*Math.cos(a.lat*Math.PI/180),l=Math.hypot(n,e)||1;return{n:n/l,e:e/l,l}};
-let next=0;for(let i=1;i<p.length;i++){const a=p[i-1],v=vec(a,p[i]),step=run?50:30;for(;next<v.l;next+=step){const n=v.n*next,e=v.e*next,side=run?24:11;put(a,n,e,run?"#fff":"#3dff74",1);for(const k of [-1,1])put(a,n-v.e*side*k,e+v.n*side*k,run?"#fff6dc":"#3f86ff",1)}next-=v.l}
-if(run&&p.length>1)for(const [end,other] of [[p[0],p[1]],[p.at(-1),p.at(-2)]]){const v=vec(other,end);for(let k=-4;k<=4;k++)put(end,-v.e*k*6,v.n*k*6,"#3dff74",1.3);for(let m=60;m<=900;m+=60){put(end,v.n*m,v.e*m,"#fff",1.4);if(m<=300)for(const k of [-12,12])put(end,v.n*m-v.e*k,v.e*m+v.n*k,"#ff4438",1.2)}}
-return out}
-async function airportLights(){if(!ready||busy||gl.getZoom()<10.8)return;const c=gl.getCenter();if(!dark(c.lng,c.lat,sun()))return;const key=c.lat.toFixed(2)+","+c.lng.toFixed(2);if(seenArea[key])return;busy=1;
-const q=`[out:json][timeout:25];way["aeroway"~"^(runway|taxiway)$"](around:6000,${c.lat},${c.lng});out geom;`;let data;
-for(const u of ["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter"]){try{const r=await fetch(u,{method:"POST",body:new URLSearchParams({data:q}),signal:AbortSignal.timeout(30000)});if(!r.ok)continue;data=await r.json();break}catch(e){}}
-if(data){seenArea[key]=1;for(const w of data.elements)if(!seenAir[w.id]&&w.geometry){seenAir[w.id]=1;lights.push(...lightWay(w))}showLights()}else msg.textContent="Airport lights couldn’t load. Move the map to try again.";busy=0}
-function showLights(){const s=sun();gl.getSource("lights").setData(fc(lights.filter(f=>dark(...f.properties.at,s)>0)))}
-function nightSetup(){gl.addImage("pin",pin("#2f7fbf"),{pixelRatio:2});gl.addImage("hub",pin("#e8a317"),{pixelRatio:2});
-const fade=(a,x,b,y)=>["interpolate",["linear"],["zoom"],a,x,b,y];
-for(const [id,url,max,min,op] of [["night","night",8,0,fade(8,.88,10,0)],["dim","dim",12,8,fade(8,0,10,1)],["spark","spark",15,8,fade(8.5,0,10,1)]]){gl.addSource(id,{type:"raster",tiles:[url+"://{z}/{x}/{y}"],tileSize:256,minzoom:min,maxzoom:max});gl.addLayer({id,type:"raster",source:id,minzoom:min,...(id=="night"?{maxzoom:10}:{}),paint:{"raster-opacity":op}},"routes")}
-gl.addSource("lights",{type:"geojson",data:fc([])});
-const rad=k=>["interpolate",["exponential",1.6],["zoom"],11,["*",["get","r"],.6*k],17,["*",["get","r"],3.5*k]];
-for(const [id,k,o,blur] of [["halo",2.8,.35,1],["bulb",1,1,.15]])gl.addLayer({id,type:"circle",source:"lights",minzoom:10.8,paint:{"circle-color":["get","col"],"circle-radius":rad(k),"circle-opacity":o,"circle-blur":blur}},"routes");
-gl.on("moveend",airportLights);setInterval(()=>{for(const [id,u] of [["night","night"],["dim","dim"],["spark","spark"]])gl.getSource(id).setTiles([u+"://{z}/{x}/{y}?"+Date.now()]);showLights()},3e5);airportLights();liveSetup();gl.addSource("preview",{type:"geojson",data:fc([])});gl.addLayer({id:"preview",type:"line",source:"preview",paint:{"line-color":"#fff","line-width":2,"line-dasharray":[3,2]}},"d3")}
+const MAJOR=new Set("ATL DFW DEN ORD LAX JFK MIA SFO SEA IAH YYZ YVR MEX PTY BOG LIM GRU EZE SCL LHR MAN CDG AMS FRA MUC MAD BCN FCO ZRH VIE CPH ARN OSL HEL DUB LIS ATH IST WAW SVO CAI CMN LOS ACC ADD NBO JNB CPT DXB DOH AUH RUH JED TLV DEL BOM BLR DAC KHI BKK SIN KUL CGK MNL HKG PVG PEK CAN SZX CTU CKG TPE ICN HND NRT SYD MEL PER AKL".split(" "));
+let glowing=[];
+function glow(){if(!ready)return;const c=gl.getCenter().wrap(),d=dark(c.lng,c.lat,sun());for(const [id,from,o] of glowing){const prop=id.startsWith("apron")?"fill-opacity":id.startsWith("lbl")?"text-opacity":"line-opacity";gl.setPaintProperty(id,prop,id.startsWith("lbl")?1:["interpolate",["linear"],["zoom"],from,0,from+1.2,o*d])}}
+function nightSetup(){gl.addImage("pin",pin("#1583c4"),{pixelRatio:2});gl.addImage("hub",pin("#e8a317"),{pixelRatio:2});
+for(const [id,max,min,op] of [["night",8,0,["interpolate",["linear"],["zoom"],8,.88,11,0]],["dim",12,8,["interpolate",["linear"],["zoom"],8,0,11,1]]]){gl.addSource(id,{type:"raster",tiles:[id+"://{z}/{x}/{y}"],tileSize:256,minzoom:min,maxzoom:max});gl.addLayer({id,type:"raster",source:id,minzoom:min,...(id=="night"?{maxzoom:11}:{}),paint:{"raster-opacity":op}},"routes")}
+gl.addSource("omt",{type:"vector",url:"https://api.maptiler.com/tiles/v3/tiles.json?key=ftmYs1wL1F5e79qFuLQ4"});
+const w=(a,b)=>["interpolate",["exponential",1.6],["zoom"],9,a,17,b],is=list=>["match",["get","class"],list,true,false];
+const add=(id,type,layer,filter,from,o,paint,layout)=>{gl.addLayer({id,type,source:"omt","source-layer":layer,filter,minzoom:from,paint,...(layout?{layout}:{})},"routes");glowing.push([id,from,o])};
+add("road-minor","line","transportation",is(["minor","service","tertiary"]),11,.6,{"line-color":"#e59a45","line-width":w(.3,3)});
+add("road-mid","line","transportation",is(["primary","secondary"]),9,.8,{"line-color":"#ffad4d","line-width":w(.5,4)});
+add("road-big","line","transportation",is(["motorway","trunk"]),7.5,.95,{"line-color":"#ffbb60","line-width":w(.8,6)});
+add("apron","fill","aeroway",is(["apron"]),10,.28,{"fill-color":"#c9a878"});
+add("taxi","line","aeroway",is(["taxiway"]),11,.85,{"line-color":"#4fe0a0","line-width":w(.6,3),"line-dasharray":[2,2]});
+add("rw-glow","line","aeroway",is(["runway"]),9.5,.4,{"line-color":"#ffe9a8","line-width":w(2,14),"line-blur":w(2,10),"line-gap-width":w(1,30)});
+add("rw","line","aeroway",is(["runway"]),9.5,1,{"line-color":"#fff6d5","line-width":w(2,8),"line-gap-width":w(1.5,34),"line-dasharray":[.6,.9]});
+gl.addLayer({id:"lbl-place",type:"symbol",source:"omt","source-layer":"place",minzoom:8,filter:is(["city","town","suburb"]),layout:{"text-field":["coalesce",["get","name:en"],["get","name"]],"text-font":["Noto Sans Regular"],"text-size":13},paint:{"text-color":"#fff","text-halo-color":"#000","text-halo-width":1.4}},"routes");
+gl.on("moveend",glow);glow();setInterval(()=>{for(const id of ["night","dim"])gl.getSource(id).setTiles([id+"://{z}/{x}/{y}?"+Date.now()]);glow()},3e5);liveSetup();gl.addSource("preview",{type:"geojson",data:fc([])});gl.addLayer({id:"preview",type:"line",source:"preview",paint:{"line-color":"#fff","line-width":2,"line-dasharray":[3,2]}},"d4")}
 let live=false,planes=[],fetched=0,liveBusy;
-function jet(){const c=document.createElement("canvas");c.width=c.height=48;const g=c.getContext("2d");g.fillStyle="#ffd34d";g.strokeStyle="#222";g.lineWidth=2;g.beginPath();[[24,3],[28,10],[28,19],[45,29],[45,33],[28,28],[27,39],[33,43],[33,46],[24,43],[15,46],[15,43],[21,39],[20,28],[3,33],[3,29],[20,19],[20,10]].forEach(p=>g.lineTo(...p));g.closePath();g.fill();g.stroke();return g.getImageData(0,0,48,48)}
+function jet(){const c=document.createElement("canvas");c.width=c.height=48;const g=c.getContext("2d");g.fillStyle="#e6ebf2";g.strokeStyle="#333";g.lineWidth=2;g.beginPath();[[24,3],[28,10],[28,19],[45,29],[45,33],[28,28],[27,39],[33,43],[33,46],[24,43],[15,46],[15,43],[21,39],[20,28],[3,33],[3,29],[20,19],[20,10]].forEach(p=>g.lineTo(...p));g.closePath();g.fill();g.stroke();return g.getImageData(0,0,48,48)}
 function drawLive(){if(!ready||!gl.getSource("live"))return;const t=(Date.now()-fetched)/1000;gl.getSource("live").setData(fc(live&&t<120?planes.map(p=>{const m=p.gs*.514444*t,a=p.track*Math.PI/180;return feat("Point",[p.lon+m*Math.sin(a)/(111320*Math.cos(p.lat*Math.PI/180)),p.lat+m*Math.cos(a)/111320],{track:p.track,name:p.name})}):[]))}
 async function getLive(){if(!live||!ready||liveBusy||document.hidden||$("t-map").hidden||!$("setup").hidden)return;liveBusy=1;const c=gl.getCenter().wrap(),b=gl.getBounds(),r=Math.min(250,Math.max(5,Math.ceil(Math.hypot(b.getNorth()-b.getSouth(),(b.getEast()-b.getWest())*Math.cos(c.lat*Math.PI/180))*30)));let d;
 for(const u of ["https://api.adsb.lol/v2/point/","https://api.airplanes.live/v2/point/"]){try{const res=await fetch(u+c.lat.toFixed(3)+"/"+c.lng.toFixed(3)+"/"+r,{signal:AbortSignal.timeout(10000)});if(!res.ok)continue;d=await res.json();break}catch(e){}}
@@ -173,9 +172,9 @@ try{box.hidden=false;const empty={type:"geojson",data:fc([])};
 maplibregl.addProtocol("night",nightTile);maplibregl.addProtocol("dim",cityTile);maplibregl.addProtocol("spark",cityTile);gl=new maplibregl.Map({container:box,center:pt(S.al.hub),zoom:2,attributionControl:false,style:{version:8,glyphs:"https://api.maptiler.com/fonts/{fontstack}/{range}.pbf?key=ftmYs1wL1F5e79qFuLQ4",sources:{sat:{type:"raster",tiles:["https://api.maptiler.com/maps/satellite/{z}/{x}/{y}.jpg?key=ftmYs1wL1F5e79qFuLQ4"],tileSize:512,maxzoom:19},routes:empty,dots:empty},layers:[
 {id:"sea",type:"background",paint:{"background-color":"#9cc3e6"}},{id:"sat",type:"raster",source:"sat"},
 {id:"routes",type:"line",source:"routes",paint:{"line-width":2}},
-...[[3,0],[2,5.5],[1,7.5]].map(([z,min])=>({id:"d"+z,type:"symbol",source:"dots",minzoom:min,filter:["==",["get","s"],z],layout:{"icon-image":["case",["get","hub"],"hub","pin"],"icon-anchor":"bottom","icon-allow-overlap":true,"icon-size":["interpolate",["linear"],["zoom"],1,.45,6,.8,12,1]}}))]}});
+...[[4,0],[3,4.8],[2,6.2],[1,8]].map(([z,min])=>({id:"d"+z,type:"symbol",source:"dots",minzoom:min,filter:["==",["get","s"],z],layout:{"icon-image":["case",["get","hub"],"hub","pin"],"icon-allow-overlap":z==4,"icon-size":["interpolate",["linear"],["zoom"],1,.75,8,1],"text-field":["get","k"],"text-font":["Noto Sans Regular"],"text-size":11,"text-offset":[0,1.6],"text-optional":true},paint:{"text-color":"#dcecff","text-halo-color":"#000","text-halo-width":1.4}}))]}});
 gl.on("load",()=>{ready=true;box.hidden=false;$("map").hidden=true;gl.resize();nightSetup();update()});
-for(const z of [1,2,3])gl.on("click","d"+z,e=>{const p=e.features[0].properties;pick(p.k)});setTimeout(fail,8000)}catch(e){fail()}}
+for(const z of [1,2,3,4])gl.on("click","d"+z,e=>{const p=e.features[0].properties;pick(p.k)});setTimeout(fail,8000)}catch(e){fail()}}
 $("t-fleet").prepend($("hd"),$("stat"));
 function tab(t){closeSheet();document.body.classList.add("game");for(const k of ["map","fleet","liv"])$("t-"+k).hidden=k!=t;if(t=="map"){map();if(ready)gl.resize()}if(t=="liv")draw();msg.textContent=""}
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));
