@@ -5,13 +5,18 @@
 body{margin:0;background:var(--b);color:var(--t);font:15px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:12px}
 section{background:var(--c);border-radius:12px;padding:12px;margin:10px 0}canvas{width:100%;height:auto;background:#bcd6ee;border-radius:8px}
 label{display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0}button{background:var(--a);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;margin:3px}
-input,select{font:inherit;max-width:100%}input[type=text],input[type=number],select{padding:5px;background:var(--b);color:var(--t);border:1px solid #8886;border-radius:6px}h2{font-size:17px;margin:0 0 8px}#gl{height:380px;border-radius:8px}.maplibregl-map{position:relative;overflow:hidden}.maplibregl-canvas{position:absolute;top:0;left:0}</style>
+input,select{font:inherit;max-width:100%}input[type=text],input[type=number],select{padding:5px;background:var(--b);color:var(--t);border:1px solid #8886;border-radius:6px}h2{font-size:17px;margin:0 0 8px}#gl{height:380px;border-radius:8px}.maplibregl-map{position:relative;overflow:hidden}.maplibregl-canvas{position:absolute;top:0;left:0}body.game main{max-width:none;padding:0}body.game section{border-radius:0;margin:0}
+body.game #game>section:first-child{position:fixed;top:0;left:0;right:0;z-index:5;background:none;padding:calc(env(safe-area-inset-top,0px) + 8px) 6px 0;display:flex;flex-wrap:wrap;justify-content:center;pointer-events:none}
+body.game #game>section:first-child>*{pointer-events:auto}body.game button[data-t],body.game #menu{box-shadow:0 1px 6px #0006;padding:8px 12px}
+#msg:empty{display:none}body.game #msg{width:100%;text-align:center;background:var(--c);border-radius:8px;padding:6px;margin:4px}
+body.game #t-map{position:fixed;inset:0;padding:0;background:#10151c}body.game #t-map>div{height:100%}body.game #gl{height:100%;border-radius:0}body.game #map{border-radius:0;position:absolute;left:0;top:30vh}
+body.game #t-fleet,body.game #t-liv{position:fixed;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 64px) 12px 30px;z-index:4}</style>
 <main><section id="setup" hidden><div id="saved"></div><h2>Create your airline</h2>
 <p><label>Name <input type="text" id="nm" maxlength="24" placeholder="Sky Airways"></label><label>Country <select id="co"></select></label><label>Hub <select id="hub"></select></label>
 <label>ICAO code (3 letters) <input type="text" id="ic" maxlength="3" size="4"></label><label>Flight number code (2) <input type="text" id="ia" maxlength="2" size="3"></label></p>
 <button id="go">Start airline</button><p id="err"></p></section>
 <div id="game" hidden><section><h2 id="hd"></h2><div id="stat"></div><button data-t="map">Map</button><button data-t="fleet">Fleet</button><button data-t="liv">Livery</button><button id="menu">My airlines</button><p id="msg"></p></section>
-<section id="t-map"><div style="position:relative"><div id="gl" hidden></div><p style="position:absolute;left:6px;bottom:4px;margin:0;z-index:2;background:#fffc;color:#000;border-radius:6px;padding:1px 6px"><a href="https://www.maptiler.com" target="_blank" rel="noopener"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo" height="16"></a> <small>Airports: OurAirports · © <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">MapTiler</a></small></p></div><canvas id="map" width="1440" height="720"></canvas><p>Tap a red dot to give that route to a plane with none. Zoom in to see smaller airports.</p></section>
+<section id="t-map"><div style="position:relative"><div id="gl" hidden></div><p style="position:absolute;left:6px;bottom:4px;margin:0;z-index:2;background:#fffc;color:#000;border-radius:6px;padding:1px 6px"><a href="https://www.maptiler.com" target="_blank" rel="noopener"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo" height="16"></a> <small>Airports: OurAirports · © <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">MapTiler</a></small></p></div><canvas id="map" width="1440" height="720"></canvas></section>
 <section id="t-liv"><h2>Livery editor</h2><canvas id="cv" width="1800" height="500"></canvas><div id="ed"></div></section>
 <section id="t-fleet"><h2>Your fleet</h2><button id="lease">Lease a plane (£1m deposit)</button><button id="next">Fly one day ▶</button><div id="fleet"></div></section></div></main>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script><script>
@@ -65,7 +70,7 @@ d.append(S.al.ia+(101+n)+" ("+S.al.ic+") ",s," ",q," Fare £",i," "+(p.last||"")
 $("lease").onclick=()=>{if(S.cash<1e6)return msg.textContent="Not enough cash for the deposit.";S.cash-=1e6;S.planes.push({r:"",f:0});msg.textContent="New plane added. Give it a route.";save();head();fleet()};
 $("next").onclick=()=>{let total=0;S.planes.forEach(p=>{let profit=-6000,seats=0;const km=p.r?dist(p.r):0;if(km){const want=175*Math.pow(fair(km)/p.f,2)*(.85+Math.random()*.3);seats=Math.min(180,Math.round(want));profit+=2*seats*p.f-(km*2*9+1500)}total+=profit;p.last="Last day: "+seats+"/180 seats, "+money(profit)});S.cash+=total;S.day++;msg.textContent="Day’s result: "+money(total)+(S.cash<0?" — you’re in debt! Raise profits or start a new airline.":"");save();head();fleet()};
 $("menu").onclick=()=>{save();S=structuredClone(S0);menu()};
-function menu(){$("setup").hidden=false;$("game").hidden=true;$("err").textContent="";for(const k of ["nm","ic","ia"])$(k).value="";
+function menu(){document.body.classList.remove("game");$("setup").hidden=false;$("game").hidden=true;$("err").textContent="";for(const k of ["nm","ic","ia"])$(k).value="";
 const box=$("saved");box.innerHTML=Object.keys(all).length?"<h2>Your airlines</h2>":"";
 for(const a of Object.values(all)){const p=document.createElement("p"),o=document.createElement("button"),x=document.createElement("button");
 o.textContent="Play";o.onclick=()=>{S=structuredClone(a);init()};x.textContent="Delete";let armed;x.onclick=()=>{if(!armed){armed=1;x.textContent="Tap again to delete";return}delete all[a.id];save();menu()};
@@ -91,7 +96,8 @@ gl=new maplibregl.Map({container:box,center:pt(S.al.hub),zoom:2,attributionContr
 ...[[3,0,3],[2,4,3],[1,6,2.5]].map(([z,min,r])=>({id:"d"+z,type:"circle",source:"dots",minzoom:min,filter:["==",["get","s"],z],paint:{"circle-radius":["interpolate",["linear"],["zoom"],1,r,8,r*2.5],"circle-color":["case",["get","hub"],"#111","#c0392b"],"circle-stroke-width":1,"circle-stroke-color":"#fff"}}))]}});
 gl.on("load",()=>{ready=true;box.hidden=false;$("map").hidden=true;gl.resize();update()});
 for(const z of [1,2,3])gl.on("click","d"+z,e=>{const p=e.features[0].properties;if(!p.hub)pick(p.k)});setTimeout(fail,8000)}catch(e){fail()}}
-function tab(t){for(const k of ["map","fleet","liv"])$("t-"+k).hidden=k!=t;if(t=="map"){map();if(ready)gl.resize()}if(t=="liv")draw();msg.textContent=""}
+$("t-fleet").prepend($("hd"),$("stat"));
+function tab(t){document.body.classList.add("game");for(const k of ["map","fleet","liv"])$("t-"+k).hidden=k!=t;if(t=="map"){map();if(ready)gl.resize()}if(t=="liv")draw();msg.textContent=""}
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 const hubs=()=>{$("hub").innerHTML="";Object.keys(A).filter(c=>A[c].k==$("co").value).sort((a,b)=>A[b].s-A[a].s||A[a].n.localeCompare(A[b].n)).forEach(c=>$("hub").add(new Option(A[c].n+" ("+c+")",c)))};
 function fillCountries(){$("co").innerHTML="";[...new Set(Object.values(A).map(a=>a.k))].sort().forEach(k=>$("co").add(new Option(k,k)));$("co").value="United Kingdom";$("co").onchange=hubs;hubs()}
