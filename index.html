@@ -251,15 +251,18 @@ function cancelOrders(list){let back=0;for(const o of list){const price=TY[o.typ
 function cancelCards(box){for(const type of new Set((S.orders||[]).filter(o=>!o.go).map(o=>o.type))){if(orderTab!="All"&&orderTab!=type)continue;const list=S.orders.filter(o=>o.type==type&&!o.go),c=el("div","","card"),i=el("input"),b=el("button","Cancel"),all=el("button","Cancel all "+list.length);i.type="number";i.min=1;i.max=list.length;i.value=1;let armed;
 const ask=(btn,n)=>{if(armed!=btn+n){armed=btn+n;msg.textContent="Tap again to cancel "+n+". You lose 10% of the price of each.";return}cancelOrders(list.slice(-n))};
 b.onclick=()=>ask("a",Math.max(1,Math.min(list.length,i.value|0)));all.onclick=()=>ask("b",list.length);c.append(el("b","Cancel "+type),i,b,all);box.append(c)}}
+function skipDelivery(list){if(!isDev())return;for(const o of list){const from=factory(o);o.from||=from;o.path=[from,S.al.hub];o.go=1}save();orderList()}
 function orderList(){queue();const box=$("orders"),all=S.orders||[];box.innerHTML=all.length?"":"No aircraft on order.";
 const types=[...new Set(all.map(o=>o.type))];if(!types.includes(orderTab))orderTab="All";
 if(all.length){const tabs=el("div","","makers");for(const t of ["All",...types]){const b=el("button",t+" ("+all.filter(o=>t=="All"||o.type==t).length+")",t==orderTab?"on":"");b.onclick=()=>{orderTab=t;orderList()};tabs.append(b)}box.append(tabs)}optionCards(box);cancelCards(box);
 const shown=all.filter(o=>orderTab=="All"||o.type==orderTab),ready=shown.filter(o=>!o.go&&o.ready<=Date.now());
 if(ready.length>1){const b=el("button","Fly all "+ready.length+" ready planes home");b.onclick=()=>{for(const o of ready){o.from||=factory(o);o.path=suggest(factory(o),S.al.hub,TY[o.type][1])||[factory(o),S.al.hub];o.go=Date.now()}save();orderList()};box.append(b)}
+if(isDev()&&shown.length>1){const b=el("button","Skip all "+shown.length+" deliveries ⏭");b.onclick=()=>skipDelivery(shown);box.append(b)}
 if(shown.length>10)box.append(el("p","Showing the first 10 of "+shown.length+"."));
 for(const o of shown.slice(0,10)){const n=all.indexOf(o)+1,left=(o.ready-Date.now())/36e5;const c=el("div","","card"),from=factory(o),to=S.al.hub,rg=TY[o.type][1];c.append(el("b","#"+n+" "+o.type),el("small",(o.own?"Bought":"Leased")+" · "+(o.go?"On its delivery flight":left>0?(Date.now()<o.start?"In the queue · ready in "+hrs(left):"Being built · ready in "+hrs(left)):"Ready to collect")+" · from "+place(from)));
 const btn=(t,fn)=>{const b=el("button",t);b.onclick=fn;c.append(b);return b},redo=()=>{save();orderList()};
 if(o.go)c.append(el("small","Lands in "+hrs(Math.max(0,flightTime(o.path)-(Date.now()-o.go)/1000)/3600)));
+if(isDev()&&(o.go||o.ready<=Date.now()))btn("Skip delivery ⏭",()=>skipDelivery([o]));
 if(o.go)btn("Watch delivery",()=>watch(o));
 else if(left>0){const bar=el("progress");bar.max=o.ready-o.start;bar.value=Math.max(0,Date.now()-o.start);c.append(bar)}
 else{const path=o.path?.[0]==from?o.path:(o.path=[from]),last=path[path.length-1],left=gc(last,to);
