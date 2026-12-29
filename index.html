@@ -1,57 +1,93 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Airline Tycoon</title>
 <meta name="claude:search" content="An airline management game with a livery editor. Paint an airliner, add a name and logo, lease planes, open routes, set fares and run day by day.">
-<style>:root{--b:#f3f5f8;--c:#fff;--t:#17202b;--a:#1668d8;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--b:#10151c;--c:#1b232d;--t:#e8edf3;color-scheme:dark}}:root[data-theme=dark]{--b:#10151c;--c:#1b232d;--t:#e8edf3;color-scheme:dark}
-body{margin:0;background:var(--b);color:var(--t);font:15px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:12px}
-section{background:var(--c);border-radius:12px;padding:12px;margin:10px 0}canvas{width:100%;height:auto;background:#bcd6ee;border-radius:8px}
-label{display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0}button{background:var(--a);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;margin:3px}
-input,select{font:inherit;max-width:100%}input[type=text],input[type=number],select{padding:5px;background:var(--b);color:var(--t);border:1px solid #8886;border-radius:6px}h2{font-size:17px;margin:0 0 8px}#gl{height:380px;border-radius:8px}.maplibregl-map{position:relative;overflow:hidden}.maplibregl-canvas{position:absolute;top:0;left:0}body.game main{max-width:none;padding:0}body.game section{border-radius:0;margin:0}
-body.game #game>section:first-child{position:fixed;top:0;left:0;right:0;z-index:5;background:none;padding:calc(env(safe-area-inset-top,0px) + 8px) 6px 0;display:flex;flex-wrap:wrap;justify-content:center;pointer-events:none}
-body.game #game>section:first-child>*{pointer-events:auto}body.game button[data-t],body.game #menu{box-shadow:0 1px 6px #0006;padding:8px 12px}
-#msg:empty{display:none}body.game #msg{width:100%;text-align:center;background:var(--c);border-radius:8px;padding:6px;margin:4px}
-body.game #t-map{position:fixed;inset:0;padding:0;background:#10151c}body.game #t-map>div{height:100%}body.game #gl{height:100%;border-radius:0}body.game #map{border-radius:0;position:absolute;left:0;top:30vh}
-body.game #t-fleet,body.game #t-liv,body.game #t-market,body.game #t-bank{position:fixed;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 64px) 12px 30px;z-index:4}
-:root{--a:#2563eb}button{font-weight:600;border-radius:12px}section{border:1px solid #8882;border-radius:18px}
-input[type=text],input[type=number],select{border-radius:10px;padding:9px 10px;border-color:#8883}
-#setup{max-width:440px;margin:24px auto;padding:22px}.brand{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:18px}
-.f{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0 0 12px;font-size:12px;opacity:.95;min-width:0}.f input{width:100%;box-sizing:border-box;font-size:16px}
-.row{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-.seg button{background:transparent;color:var(--t);border:1px solid #8884;margin:0;padding:12px}.seg button.on{border:2px solid var(--a);background:#2563eb14}.seg small{display:block;font-weight:400;opacity:.7;font-size:12px}
-#res button{display:block;width:100%;text-align:left;background:var(--b);color:var(--t);font-weight:400;margin:0 0 4px}
-#go{width:100%;margin:6px 0 0;padding:13px}#err:empty{display:none}
-#saved p{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid #8883;border-radius:12px;padding:8px 10px}
-body.game #live,body.game button[data-t],body.game #menu{background:var(--c);color:var(--t);border-radius:999px}#gl+p{font-size:9px;line-height:1.3;opacity:.85}#gl+p small{font-size:9px}#gl+p img{height:14px;vertical-align:middle}#sheet{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);max-width:480px;margin:auto;z-index:6;background:#12161ef2;color:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 30px #0008}
-#sheet[hidden]{display:none}#sheet h3{margin:2px 0;font-size:22px;color:#ffd34d}#sheet small{opacity:.6;text-transform:uppercase}#sheet p{margin:10px 0;font-size:14px}#sheet select{width:100%;background:#222a36;color:#fff}
-#sheet .x{position:absolute;right:8px;top:8px;background:#ffffff1f;padding:6px 11px}#sheet h3{padding-right:40px}.acts{display:flex;gap:8px;margin-top:10px}.acts button{flex:1;margin:0;padding:12px}html:has(body.game),body.game{height:100%;overflow:hidden;overscroll-behavior:none}body.game{position:fixed;inset:0;background:#10151c}body.game #t-map{border:0;border-radius:0}.acts{flex-direction:column}
-:root:root{--a:#7c5cff;--b:#0b0820;--c:#17123a;--t:#efeaff;color-scheme:dark}
-body,body.game,body.game #t-fleet,body.game #t-market,body.game #t-liv,body.game #t-bank{background:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#cbd5ff,transparent),radial-gradient(1.5px 1.5px at 160px 70px,#fff,transparent),radial-gradient(ellipse at 20% 10%,#3b1d7a88,transparent 60%),radial-gradient(ellipse at 90% 80%,#0f4c8188,transparent 55%),#0b0820;background-size:190px 170px,230px 210px,310px 260px,100% 100%,100% 100%,auto}
-section{background:#17123acc;border-color:#a78bfa33}button{background:linear-gradient(135deg,#7c5cff,#3b82f6)}
-body.game #live,body.game button[data-t],body.game #menu{background:#17123ad9;color:#efeaff;border:1px solid #a78bfa66;box-shadow:0 0 12px #7c5cff55}body.game #msg{background:#17123ae6}
-#sheet{background:#140f338c;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid #a78bfa55;max-height:62%;overflow:auto}#sheet select{background:#221b52cc}
-body.game #t-fleet,body.game #t-market,body.game #t-liv,body.game #t-bank{padding-top:calc(env(safe-area-inset-top,0px) + 124px);padding-bottom:90px}
-.makers{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.makers button{background:none;color:#9d97c4;text-transform:uppercase;font-weight:800;white-space:nowrap}.makers .on{color:#fff;border-bottom:2px solid #a78bfa;border-radius:0}
-details{background:#17123ad9;border:1px solid #a78bfa33;border-radius:14px;margin-bottom:10px}summary{display:flex;align-items:center;gap:12px;padding:16px 12px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary span{width:82px;font-size:12px;font-weight:800;text-transform:uppercase;border-right:1px solid #a78bfa44}summary b{flex:1}summary::after{content:"⌄";opacity:.6}details[open] summary::after{content:"⌃"}
-.plane{display:grid;gap:4px;padding:10px 12px;border-top:1px solid #a78bfa22}.plane small{opacity:.7}
-#fleet p{background:#17123ad9;border:1px solid #a78bfa33;border-radius:14px;padding:12px}
-#dock{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:#0b0820f2}#dock button{flex:1;background:none;opacity:.6;margin:0}#dock .on{opacity:1;background:#7c5cff44}
-.ends{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.ends div{display:grid;text-align:center;flex:1}.ends b{font-size:28px}.ends i{font-style:normal;color:#ffd34d}#sheet progress{width:100%;accent-color:#ffd34d}.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stats div{display:grid;background:#ffffff14;border-radius:10px;padding:6px 8px}
-.sched{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sched .f{margin:0}.sched input,.sched select{width:100%;box-sizing:border-box;background:#221b52;color:#fff;font-size:16px}.days{grid-column:1/-1;display:flex;gap:3px}.days button{flex:1;margin:0;padding:8px 0;font-size:12px;background:#ffffff14}.days .on{background:#7c5cff}#sheet{max-height:72%}.card{display:grid;gap:4px;background:#17123ad9;border:1px solid #a78bfa33;border-radius:14px;padding:12px;margin-top:10px}.card progress{width:100%;accent-color:#7c5cff}body,body.game,body.game #t-fleet,body.game #t-market,body.game #t-liv,body.game #t-bank{background:radial-gradient(1px 1px at 86px 42px,#fff,transparent),radial-gradient(1px 1px at 105px 170px,#fff,transparent),radial-gradient(1px 1px at 16px 22px,#fff,transparent),radial-gradient(1px 1px at 214px 141px,#fff,transparent),radial-gradient(1px 1px at 28px 97px,#fff,transparent),radial-gradient(1px 1px at 153px 18px,#fff,transparent),radial-gradient(1px 1px at 133px 58px,#fff,transparent),radial-gradient(1px 1px at 13px 26px,#fff,transparent),radial-gradient(1px 1px at 115px 111px,#fff,transparent),radial-gradient(1.5px 1.5px at 39px 127px,#fff,transparent),radial-gradient(1.5px 1.5px at 50px 286px,#fff,transparent),radial-gradient(1.5px 1.5px at 221px 34px,#fff,transparent),radial-gradient(1.5px 1.5px at 293px 67px,#fff,transparent),radial-gradient(1.5px 1.5px at 118px 325px,#fff,transparent),radial-gradient(2px 2px at 302px 35px,#fff,transparent),radial-gradient(2px 2px at 299px 303px,#fff,transparent),radial-gradient(2px 2px at 207px 29px,#fff,transparent),radial-gradient(1px 1px at 60px 15px,#ffffff99,transparent),radial-gradient(1px 1px at 146px 38px,#ffffff99,transparent),radial-gradient(1px 1px at 78px 111px,#ffffff99,transparent),radial-gradient(1px 1px at 40px 142px,#ffffff99,transparent),radial-gradient(1px 1px at 34px 150px,#ffffff99,transparent),radial-gradient(1px 1px at 82px 147px,#ffffff99,transparent),#02030a;background-size:230px 250px,230px 250px,230px 250px,230px 250px,230px 250px,230px 250px,230px 250px,230px 250px,230px 250px,310px 330px,310px 330px,310px 330px,310px 330px,310px 330px,420px 470px,420px 470px,420px 470px,190px 210px,190px 210px,190px 210px,190px 210px,190px 210px,190px 210px,auto}
-:root:root{--b:#02030a;--c:#0b0d18}section,details,.card,#fleet p{background:#0b0d18e6}#dock{background:#02030af2}body.game #live,body.game button[data-t],body.game #menu,body.game #msg{background:#05060ee6}#sheet{background:#05060e99}
-body.game #game>section:first-child{border:0;background:none;box-shadow:none;padding-left:4px;padding-right:4px}
-body.game button[data-t],body.game #live,body.game #menu{padding:7px 10px;margin:2px;font-size:13px}
-body.game #t-map{width:100%;height:100vh;height:100dvh}body.game #t-map>div,body.game #gl{height:100%}
-body.game #t-bank{position:fixed;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 124px) 12px 30px;z-index:4;margin:0;border:0;border-radius:0}
-#money{width:100%;display:flex;justify-content:center;gap:10px;pointer-events:none!important;font-size:13px;text-shadow:0 1px 4px #000,0 0 3px #000;color:#fff}.good{color:#4ade80}.bad{color:#ff6b6b}.card input{width:90px}.seg{grid-template-columns:1fr 1fr 1fr}button:disabled{opacity:.4}
-#t-liv h2{color:#eceaff;margin-left:4px;letter-spacing:-.3px}#t-liv section,section#t-liv{border:0}
-#t-liv canvas{display:block;width:100%;border-radius:22px;border:1px solid #8b7bff66;box-shadow:0 0 34px #6d5cff47;margin-bottom:6px;
-background-color:#10112a!important;background-image:linear-gradient(#8b7bff1c 1px,transparent 1px),linear-gradient(90deg,#8b7bff1c 1px,transparent 1px),radial-gradient(ellipse at 50% 35%,#4a3f94,#0c0d22 75%);background-size:18px 18px,18px 18px,100% 100%}
-#ed .lg{margin-top:14px;padding:4px 14px 10px;background:#101128d9;border:1px solid #8b7bff33;border-radius:20px}#ed h3{font-size:18px;margin:12px 0 6px;color:#eceaff}
-#ed label{display:flex;align-items:center;gap:10px;margin:0;padding:8px 0;color:#b9b5e8;border-top:1px solid #8b7bff1f}#ed label>:first-child{margin-left:0}#ed label>input,#ed label>select,#ed label>code{margin-left:auto}#ed label>code+input{margin-left:0}
-#ed code{background:#1d1b42;color:#e6e4ff;border:1px solid #8b7bff40;padding:9px 12px;border-radius:10px;font:600 13px ui-monospace,monospace}
-#ed input[type=color]{width:40px;height:38px;border:0;padding:0;background:none}#ed input[type=color]::-webkit-color-swatch-wrapper{padding:0}#ed input[type=color]::-webkit-color-swatch{border-radius:11px;border:2px solid #ffffff55}
-#ed input[type=text],#ed select,#ed button{background:#1d1b42!important;color:#f1efff!important;border:1px solid #8b7bff55;border-radius:11px;box-shadow:none}
-#ed input[type=file]{max-width:62%;color:#b9b5e8;font-size:12px}#ed input[type=file]::file-selector-button{background:linear-gradient(135deg,#7b5cf5,#4f7df3);color:#fff;border:0;border-radius:10px;padding:8px 11px;font-weight:600}
-#ed input[type=range]{accent-color:#8b7bff}#ed p{font-size:13px;color:#8f8bc0}body.game #game>section:first-child{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;align-items:center}body.game #game>section:first-child>*{flex:none}body.game #money,body.game #msg{position:fixed;left:8px;right:8px;width:auto;top:calc(env(safe-area-inset-top,0px) + 52px)}body.game #msg{top:calc(env(safe-area-inset-top,0px) + 76px)}body.game #msg:empty{display:none}#t-map small{font-size:9px;line-height:1.2}#fleet details p{margin:0;border:0;background:none}.step{display:flex;align-items:center;justify-content:space-between;gap:6px}.step button{width:44px;height:44px;margin:0;padding:0;font-size:22px}.step b{font-size:20px}</style>
+<style>
+:root{--bg:#0e1014;--card:#171a21;--raise:#20242d;--line:#2a2f3a;--t:#f1f3f7;--mute:#98a0ae;--a:#5b8cff;--good:#41d392;--bad:#ff6b73;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:900px;margin:auto;padding:12px}
+h2{font-size:24px;letter-spacing:-.4px;margin:0 0 14px}h3{font-size:17px;margin:20px 0 8px}p{margin:8px 0}small{color:var(--mute);font-size:12.5px}
+button{font:600 14px inherit;font-family:inherit;color:var(--t);background:var(--raise);border:0;border-radius:12px;padding:11px 16px;margin:3px;cursor:pointer}
+button:active{filter:brightness(1.25)}button:disabled{opacity:.4}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+input,select{font:16px inherit;font-family:inherit;max-width:100%;color:var(--t);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+canvas{max-width:100%;height:auto;border-radius:16px}progress{width:100%;height:6px;accent-color:var(--a)}
+.card,details,#fleet p{display:grid;gap:6px;background:var(--card);border-radius:18px;padding:16px;margin:0 0 10px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+/* setup */
+#setup{max-width:440px;margin:calc(var(--top) + 16px) auto;background:var(--card);border-radius:24px;padding:22px}
+.brand{font-size:28px;font-weight:750;letter-spacing:-.6px;margin-bottom:18px}
+.f{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-size:12.5px;color:var(--mute);min-width:0}.f input,.f select{width:100%}
+label{display:inline-flex;gap:8px;align-items:center}
+.row{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.seg button{margin:0;padding:12px 6px}.seg button.on{background:var(--a)}.seg small{display:block;font-weight:400;color:inherit;opacity:.75}
+#go{width:100%;margin:8px 0 0;background:var(--a);padding:14px}#err:empty,#msg:empty{display:none}
+#res button{display:block;width:100%;text-align:left}
+#saved p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--raise);border-radius:14px;padding:10px}#saved button{background:var(--line)}
+/* game shell */
+html:has(body.game),body.game{height:100%;overflow:hidden;overscroll-behavior:none}body.game{position:fixed;inset:0}
+body.game main{max-width:none;padding:0}
+body.game #game>section:first-child{display:contents}
+body.game #game>section:first-child>button,body.game #hd,body.game #stat{display:none}
+#gclock,#money,body.game #msg{position:fixed;z-index:5;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(23,26,33,.92);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:none;font-variant-numeric:tabular-nums}
+#gclock{top:calc(var(--top) + 8px);display:flex;align-items:center;gap:8px;border-radius:99px;padding:6px 14px;font-size:12px;color:var(--mute);max-width:calc(100vw - 16px)}#gclock b{font-size:13px;color:var(--t)}
+#money{top:calc(var(--top) + 48px);display:flex;gap:10px;border-radius:99px;padding:5px 14px;font-size:14px;margin:0}
+#money:empty,#gclock:empty,body:not(.game) #gclock,body:not(.game) #money{display:none}
+body.game #msg{top:calc(var(--top) + 88px);white-space:normal;width:max-content;max-width:calc(100vw - 24px);text-align:center;border-radius:14px;padding:8px 14px;margin:0;z-index:12}
+body.game #t-map{position:fixed;inset:0;width:100%;height:100dvh;margin:0;padding:0}body.game #t-map>div,body.game #gl{height:100%;width:100%}#gl{height:380px}
+body.game #map{position:absolute;left:0;top:30vh;width:100%;border-radius:0}
+.maplibregl-map{position:relative;overflow:hidden}.maplibregl-canvas{position:absolute;top:0;left:0}
+#gl+p{font-size:8px!important;line-height:1.3;bottom:calc(var(--bot) + 82px)!important;max-width:calc(100% - 12px);opacity:.75}#gl+p small{font-size:8px;color:#333}#gl+p img{height:12px;vertical-align:middle}
+#t-map .maplibregl-ctrl-bottom-left,#t-map .maplibregl-ctrl-bottom-right{margin-bottom:104px}
+body.game #t-fleet,body.game #t-market,body.game #t-liv,body.game #t-bank{position:fixed;inset:0;z-index:4;overflow:auto;background:var(--bg);margin:0;padding:calc(var(--top) + 96px) 14px calc(var(--bot) + 160px)}
+#t-fleet>*,#t-market>div,#t-liv>*,#t-bank>*,#route>*{max-width:640px;margin-left:auto;margin-right:auto}
+/* bars */
+#bar,#dock,#route nav{position:fixed;left:12px;right:12px;max-width:460px;margin:auto;display:flex;gap:4px;padding:5px;background:rgba(23,26,33,.94);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#bar,#route nav{bottom:calc(var(--bot) + 8px);z-index:7}#dock{bottom:calc(var(--bot) + 80px);z-index:5}body:not(.game) #bar{display:none}
+#bar button,#dock button,#route nav button{flex:1;margin:0;background:none;color:var(--mute);border-radius:17px}
+#bar button{display:grid;justify-items:center;gap:1px;padding:8px 0;font-size:11.5px}#bar button b{font-size:18px;font-weight:500}
+#bar .on,#dock .on,#route nav .on{background:var(--raise);color:var(--a)}
+/* market */
+.makers{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}.makers button{margin:0;white-space:nowrap;background:var(--card);color:var(--mute);border-radius:99px}.makers .on{background:var(--t);color:var(--bg)}
+details{display:block;padding:0;overflow:hidden}summary{display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary span{font-size:12px;color:var(--mute);min-width:52px}summary b{flex:1}summary::after{content:"+";font-size:20px;color:var(--mute)}details[open]>summary::after{content:"−"}
+.plane{display:grid;gap:8px;padding:14px 16px;border-top:1px solid var(--line)}.plane button{margin:0;background:var(--a)}
+.step{display:flex;align-items:center;justify-content:space-between;gap:8px}.step button{width:42px;height:42px;padding:0;margin:0;font-size:20px;background:var(--raise)}.step b{font-size:20px}
+.card input[type=number]{width:100%}#bank{display:grid;gap:0}#bank>.card b{font-size:24px;letter-spacing:-.5px}#bank>button{margin:0 0 8px;padding:14px}
+#fleet details p{margin:0;border-radius:0;background:none;border-top:1px solid var(--line)}
+/* livery */
+#t-liv canvas{display:block;width:100%;background:radial-gradient(ellipse at 50% 40%,#2b3140,#14171d 75%)}
+#ed .lg{background:var(--card);border-radius:18px;padding:4px 16px 8px;margin-top:12px}
+#ed label{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);color:var(--mute)}#ed label>:last-child{margin-left:auto}
+#ed input[type=color]{width:40px;height:36px;border:0;padding:0;background:none}#ed input[type=color]::-webkit-color-swatch-wrapper{padding:0}#ed input[type=color]::-webkit-color-swatch{border-radius:10px;border:1px solid #fff4}
+#ed input[type=file]{max-width:62%;font-size:12px;padding:6px}#ed input[type=range]{accent-color:var(--a);padding:0;border:0}#ed code{font:600 13px ui-monospace,monospace;background:var(--raise);padding:8px 10px;border-radius:10px}
+/* fleet */
+.fh .top{display:flex;align-items:center;gap:12px}.fh h2{margin:0}.fin{width:46px;height:40px;clip-path:polygon(62% 0,100% 0,78% 100%,0 92%);display:grid;place-items:center}.fin img{width:55%}
+.hero img{display:block;width:100%}.swap{display:flex;align-items:center;justify-content:space-between}.swap button,.fh .back{background:none;font-size:18px}
+.info{display:flex;justify-content:space-around;background:var(--card);border-radius:16px;padding:14px;margin:8px 0}
+.fh .line,.fh .type{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:15px;text-align:left;background:var(--card)}.fh .type img{width:84px;margin:-8px 0 -8px -6px}.fh .type .n{margin-left:auto;color:var(--mute);white-space:nowrap}
+.fh em,.who em{font-style:normal;font-size:11px;font-weight:700;background:var(--raise);color:var(--a);border-radius:6px;padding:2px 7px}
+.fhead{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:22px 0 10px}.fhead div{flex:1 1 100%}.fhead h3{margin:0}.fhead button{margin:4px 0 0;flex:1;font-size:13px;padding:10px 6px}
+#settings{margin-top:20px}#p-own #menu{display:none}
+/* sheet */
+#sheet{position:fixed;left:8px;right:8px;bottom:calc(var(--bot) + 82px);max-width:480px;max-height:62%;overflow:auto;margin:auto;z-index:8;background:rgba(23,26,33,.96);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 12px 40px #0009}
+#sheet h3{margin:2px 0;padding-right:40px;font-size:22px}#sheet .x{position:absolute;right:10px;top:10px;padding:6px 11px}#sheet select{width:100%}
+.acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}.acts button{margin:0;padding:13px}.acts button:first-child{background:var(--a)}
+.ends{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.ends div{display:grid;flex:1;text-align:center}.ends b{font-size:28px}.ends i{font-style:normal;color:var(--a)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stats div{display:grid;background:var(--raise);border-radius:12px;padding:8px 10px}
+/* route */
+#route{position:fixed;inset:0;z-index:9;overflow:auto;background:var(--bg);padding:calc(var(--top) + 12px) 14px calc(var(--bot) + 100px)}
+#route .top{display:flex;align-items:center;gap:10px}#route .top button{width:42px;height:42px;padding:0;margin:0;font-size:22px}#route .top div{flex:1;display:grid}
+#route .card{margin-top:12px}#route .card button,#route .wide{width:100%;margin:6px 0 0;padding:13px}#route .card button,#route>.wide{background:var(--a)}
+#route .row{display:flex;justify-content:space-between;align-items:center;gap:8px}#route .card .row button{width:48px;background:var(--raise)}
+.sched{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sched .f{margin:0}.days{grid-column:1/-1;display:flex;gap:4px}
+.days button,#route .card .days button{flex:1;width:auto;margin:0;padding:10px 0;font-size:12px;background:var(--raise);color:var(--mute)}.days .on,#route .card .days .on{background:var(--a);color:#fff}
+.who{display:flex;align-items:center;gap:10px}.who img{width:110px}
+.tl{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));column-gap:2px;margin-top:8px;text-align:center}.tl>b{font-size:11px;color:var(--mute);padding-bottom:8px}
+.axis,.col{position:relative;height:720px}.axis i{position:absolute;right:3px;transform:translateY(-50%);font:10px system-ui;color:var(--mute)}
+.col{border-left:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 60px)}
+.leg,.gap{position:absolute;left:1px;right:1px;overflow:hidden;border-radius:7px}
+.leg{display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:pre;text-align:center;font:600 8px/1.2 system-ui;background:#31446f;border-top:2px solid var(--a)}.leg span{font-size:11px}
+.gap{border-radius:2px;background:repeating-linear-gradient(135deg,#ffffff2b 0 2px,transparent 2px 6px)}
+#route .row input[type=time]{padding:6px 8px}.card details{background:var(--raise);margin:0}
+</style>
 <main><section id="setup" hidden><div class="brand">✈ Airlinomics</div><div id="saved"></div><h2>New airline</h2>
 <div class="seg"><button type="button" data-m="career">Career<small>Start with £5m</small></button><button type="button" data-m="sandbox">Sandbox<small>Unlimited money</small></button><button type="button" data-m="dev">Dev<small>Needs a code</small></button></div><label class="f" id="devbox" hidden>Dev code<input type="password" id="code" autocomplete="off"></label>
 <label class="f">Airline name<input type="text" id="nm" maxlength="24" placeholder="Sky Airways"></label>
@@ -107,8 +143,8 @@ $("cv").onpointerup=save;
 const money=n=>(n<0?"-":"")+"£"+Math.abs(Math.round(n)).toLocaleString("en-GB");
 const fair=d=>Math.round(30+d*.09);
 const CAP=25e7,signed=n=>(n>=0?"+":"")+money(n);
-function estimate(){let income=0,cost=0;for(const p of S.planes){const t=T(p);if(!p.own)cost+=7*t.day;if(!p.r||!A[p.r]||!hasSlots(p))continue;const h=p.h||S.al.hub,km=dist(p.r,h),dem=demand(p.r,h),out=p.t??15,days=daysOf(p,km).length;
-for(const hour of [out,(out+airTime(km)+turnOf(p,km)/60)%24]){let load=0;for(let i=0;i<60;i++)load+=rollLoad(dem,t.seats,hour,p.f,fair(km));income+=days*t.seats*load/6000*p.f;cost+=days*(km*18+1500)*(.1+.9*t.seats/180)/2}}return{income,cost,net:income-cost}}
+function estimate(){let income=0,cost=0;for(const p of S.planes){const t=T(p);if(!p.own)cost+=7*t.day;if(!p.r||!A[p.r]||!hasSlots(p))continue;const h=p.h||S.al.hub,km=dist(p.r,h),days=daysOf(p,km);
+for(const d of days){const pax=t.seats*dayLoad(p,d,km)/100;income+=2*pax*p.f;cost+=2*(pax*p.f-legProfit(pax,t.seats,p.f,km))}}return{income,cost,net:income-cost}}
 function money_(){if(!S?.al)return;const e=estimate();$("money").innerHTML="";$("money").append(el("b",unlimited()?"Unlimited":money(S.cash)),el("span",signed(e.net)+"/week",e.net<0?"bad":"good"))}
 function bank(){const box=$("bank"),e=estimate(),loan=S.loan||0;box.innerHTML="";const card=(t,v,cls)=>{const c=el("div","","card");c.append(el("small",t),el("b",v,cls));box.append(c)};
 card("Cash",unlimited()?"Unlimited":money(S.cash));card("Estimated weekly turnover after costs",signed(e.net),e.net<0?"bad":"good");card("Ticket sales per week",money(e.income));card("Running and lease costs per week",money(e.cost));card("Loans owed (limit £250m)",money(loan));
@@ -134,7 +170,7 @@ function timeline(box,days,out,air,turn,from,to){const g=el("div","","tl"),H=30,
 const axis=el("div","","axis");for(let h=0;h<=24;h+=2){const t=el("i",clock(h%24));t.style.top=h*H+"px";axis.append(t)}g.append(axis);
 for(let d=0;d<7;d++){const c=el("div","","col");cols.push(c);g.append(c)}
 const put=(a,len,cls,x,y)=>{let first=true;while(len>.001){const at=a%168,day=Math.floor(at/24),h=at%24,part=Math.min(len,24-h),b=el("div","",cls);b.style.top=h*H+"px";b.style.height=Math.max(3,part*H-2)+"px";if(x&&first){if(part>=2.5)b.append(el("span",x),el("span","↓"),el("span",y));else b.textContent=x+"\n→"+y;b.title=x+" → "+y}cols[day].append(b);a+=part;len-=part;first=false}},t=turn/60;
-for(const d of days){const s=d*24+out;put(s,air,"leg",from,to);put(s+air,t,"gap");put(s+air+t,air,"leg",to,from);put(s+2*air+t,t,"gap")}
+for(const d of days){const s=d*24+(out.call?out(d):out);put(s,air,"leg",from,to);put(s+air,t,"gap");put(s+air+t,air,"leg",to,from);put(s+2*air+t,t,"gap")}
 box.append(g)}
 function fleet(){orderList();const F=$("fleet"),pic=shot();F.innerHTML="";S.planes.forEach((p,n)=>{if(!fleetView||fleetView!="All"&&typeOf(p)!=fleetView)return;const h=p.h||S.al.hub,d=document.createElement("p"),s=document.createElement("select"),i=document.createElement("input");
 s.add(new Option("Choose a route",""));for(const k of reach(h).filter(k=>dist(k,h)<=T(p).rg&&(A[k].s==3||k==p.r)).sort((a,b)=>dist(a,h)-dist(b,h)))s.add(new Option(h+" – "+A[k].n+" ("+dist(k,h)+" km)",k));s.value=p.r;i.type="number";i.min=1;i.value=p.f;i.style.width="80px";
@@ -203,10 +239,10 @@ gl.getSource("deliv").setData(fc([feat("LineString",track(o.path)),feat("Point",
 function deliver(){return""}
 setInterval(()=>{if(S?.al&&!$("t-market").hidden&&!$("p-orders").hidden&&!$("orders").contains(document.activeElement))orderList()},30000);
 const isDev=()=>S.mode=="dev",unlimited=()=>S.mode=="sandbox"||isDev();
-function place_(name,own,n){queue();for(let i=0;i<n;i++)isDev()?S.planes.push({r:"",f:0,type:name,own}):(S.orders||=[]).push({type:name,own,due:(own?TY[name][2]*8:TY[name][2])*.3,q2:1});queue();save();head();fleet();orderList()}
+function place_(name,own,n){queue();for(let i=0;i<n;i++)(S.orders||=[]).push(isDev()?{type:name,own,due:0,q2:1,q3:1,start:Date.now(),ready:Date.now()}:{type:name,own,due:(own?TY[name][2]*8:TY[name][2])*.3,q2:1});queue();save();head();fleet();orderList()}
 function order(name){const [seats,rg,dep,day]=TY[name],c=el("div","","plane"),num=(label,max,v)=>{const l=el("div",label,"f"),i={value:v},out=el("b",v),box=el("div","","step");for(const [t,d] of [["−",-1],["+",1]]){const b=el("button",t);b.type="button";b.onclick=()=>{i.value=Math.max(0,Math.min(max,i.value+d));out.textContent=i.value};box.append(b);if(d<0)box.append(out)}l.append(box);return[l,i]},[ql,qi]=num("How many (max 70)",70,1),[ol,oi]=num("Options (max 80)",80,0),row=el("div","","sched");
 row.append(ql,ol);c.append(el("b",name),el("small",seats+" seats · "+rg.toLocaleString("en-GB")+" km range"),el("small",waitText(name)),el("small","You pay 30% now and the rest on arrival."),row);
-for(const own of [false,true]){const cost=own?dep*8:dep,b=el("button",(own?"Buy £"+dep*8/1e6+"m":"Lease £"+dep/1e6+"m + £"+day.toLocaleString("en-GB")+"/day")+" each · "+(S?.mode=="dev"?"instant":hrs(buildHours(name,own))));
+for(const own of [false,true]){const cost=own?dep*8:dep,b=el("button",(own?"Buy £"+dep*8/1e6+"m":"Lease £"+dep/1e6+"m + £"+day.toLocaleString("en-GB")+"/day")+" each · "+(S?.mode=="dev"?"built instantly, then delivery flight":hrs(buildHours(name,own))));
 b.onclick=()=>{const n=Math.max(0,Math.min(70,qi.value|0)),held=(S.options||=[]).filter(o=>o.type==name).reduce((t,o)=>t+o.n,0),extra=Math.max(0,Math.min(80-held,oi.value|0));if(!n&&!extra)return;if(S.cash<cost*n*(isDev()?1:.7)){msg.textContent="Not enough cash for "+n+" × "+name+". The Bank can lend you more.";return}S.cash-=cost*n*(isDev()?1:.7);if(extra)S.options.push({type:name,own,n:extra});place_(name,own,n);msg.textContent=n+" × "+name+" ordered"+(extra?", with "+extra+" options":"")+"."};c.append(b)}return c}
 function optionCards(box){for(const o of (S.options||[]).filter(o=>o.n>0)){const [,,dep]=TY[o.type],cost=o.own?dep*8:dep,c=el("div","","card"),i=el("input"),b=el("button","Exercise options");i.type="number";i.min=1;i.max=o.n;i.value=1;
 b.onclick=()=>{const n=Math.max(1,Math.min(o.n,i.value|0));if(S.cash<cost*n*(isDev()?1:.7)){msg.textContent="Not enough cash to exercise those options.";return}S.cash-=cost*n*(isDev()?1:.7);o.n-=n;place_(o.type,o.own,n)};
@@ -232,8 +268,11 @@ const time=el("input"),turn=el("select"),days=el("div","","days");time.type="tim
 const min=minTurn(p,km);for(let m=min;m<=min+240;m+=m<min+60?5:15)turn.add(new Option(m+" min"+(m==min?" (minimum)":""),m));if(![...turn.options].some(o=>+o.value==d.turn))turn.add(new Option(d.turn+" min",d.turn));turn.value=d.turn;turn.onchange=()=>{d.turn=+turn.value;d.days=daysOf(p,km,d);changed();draw()};
 WEEK.forEach((n,i)=>{const b=el("button",n,d.days.includes(i)?"on":"");b.type="button";b.onclick=()=>{const next=d.days.includes(i)?d.days.filter(x=>x!=i):[...d.days,i].sort();if(!next.length)return;if(!daysFit(next,gapDays(p,km,d))){msg.textContent="This round trip is too long to fly on days that close together.";setTimeout(()=>msg.textContent="",4000);return}d.days=next;changed();draw()};days.append(b)});
 const a=el("label","Departure","f"),c=el("label","Turnaround","f");a.append(time);c.append(turn);box.append(a,c,days)};draw();return box}
-function rollLoad(dem,seats,hour,fare,best){const want=dem*HOURS[Math.floor(hour)%24],target=(25+45*dem/(dem+80)+25*want/(want+seats))*Math.min(1.15,Math.pow(best/fare,1.3))*(.3+.7*HOURS[Math.floor(hour)%24]);
-return Math.round(Math.max(0,Math.min(100,target+(Math.random()+Math.random()+Math.random()-1.5)*22)))}
+const DOW=[1,.92,.93,.99,1.1,.94,1.07];
+// profit is the load factor's share of a full plane's profit; a fare that can't cover a full plane still loses
+function legProfit(pax,seats,fare,km){const cost=(km*18+1500)*(.1+.9*seats/180)/2,max=seats*fare-cost;return max>0?max*pax/seats:pax*fare-cost}
+function rollLoad(dem,seats,hour,fare,best,day){const want=dem*HOURS[Math.floor(hour)%24],target=(25+45*dem/(dem+80)+25*want/(want+seats))*Math.min(1.15,Math.pow(best/fare,1.3))*(.3+.7*HOURS[Math.floor(hour)%24]);
+return Math.round(Math.max(0,Math.min(100,target*(DOW[day]||1)+(Math.random()+Math.random()+Math.random()-1.5)*22)))}
 $("next").onclick=()=>{let total=0;const left={};S.planes.forEach(p=>{const t=T(p),km=p.r?dist(p.r,p.h):0;let profit=p.own?0:-t.day,log=[];if(km&&daysOf(p,km).includes(weekday())){const dem=demand(p.r,p.h),out=p.t??15,back=(out+airTime(km)+turnOf(p,km)/60)%24;
 for(const [way,hour] of [["o",out],["b",back]]){const key=(p.h||S.al.hub)+p.r+way;left[key]??=Math.round(dem*1.3);const roll=rollLoad(dem,t.seats,hour,p.f,fair(km)),pax=Math.min(Math.round(t.seats*roll/100),left[key]);left[key]-=pax;profit+=pax*p.f-(km*18+1500)*(.1+.9*t.seats/180)/2;
 log.push((way=="o"?"Out ":"Back ")+clock(hour)+": "+Math.round(pax/t.seats*100)+"% full ("+pax+"/"+t.seats+")")}}total+=profit;p.last=WEEK[weekday()]+": "+(log.length?log.join(" · "):"no flight")+" · "+money(profit)});S.cash+=total;S.day++;const arrived=deliver();orderList();msg.textContent=arrived.slice(3)+(arrived?" · ":"")+"Day’s result: "+money(total)+(S.cash<0?" — you’re in debt!":"");save();head();fleet()};
@@ -411,13 +450,14 @@ Promise.all(Object.keys(L).map(k=>new Promise(r=>{const i=new Image;i.onload=r;i
 
 shop("Airbus");for(const b of document.querySelectorAll("#dock button"))b.onclick=()=>view(b.dataset.v);view("shop");
 
-function runLeg(p,day,back){if(!hasSlots(p)){p.last="Not flying: apply for slots on this route.";return}if(needsSlots(p))for(const k of ends(p)){const x=p.slots;if(x.left[k]>0){x.left[k]--;x.used[k]=(x.used[k]||0)+1}else x.leased[k]--}const t=T(p),h=p.h||S.al.hub,km=dist(p.r,h),out=p.t??15,hour=back?(out+airTime(km)+turnOf(p,km)/60)%24:out,dem=demand(p.r,h),key=day+h+p.r+(back?"b":"o"),pool=S.pool||={};
-pool[key]??=Math.round(dem*1.3);const pax=Math.min(Math.round(t.seats*rollLoad(dem,t.seats,hour,p.f,fair(km))/100),pool[key]);pool[key]-=pax;const profit=pax*(back&&p.fb||p.f)-(km*18+1500)*(.1+.9*t.seats/180)/2;S.cash+=profit;
+function runLeg(p,day,back){if(!hasSlots(p)){p.last="Not flying: not enough free slots for this schedule.";return}const t=T(p),h=p.h||S.al.hub,km=dist(p.r,h),out=timeOf(p,day),turnAt=out+airTime(km)+turnOf(p,km)/60,hour=back?turnAt%24:out,dem=demand(p.r,h),key=day+h+p.r+(back?"b":"o"),pool=S.pool||={};
+pool[key]??=Math.round(dem*1.3);const pax=Math.min(Math.round(t.seats*rollLoad(dem,t.seats,hour,back&&p.fb||p.f,fair(km),day%7)/100),pool[key]);pool[key]-=pax;const profit=legProfit(pax,t.seats,back&&p.fb||p.f,km);S.cash+=profit;
+for(const [c,at] of back?[[p.r,turnAt],[h,turnAt+airTime(km)]]:[[h,out],[p.r,out+airTime(km)]])if(LEVEL3.has(c)){const x=(day%7*24+at)%168,sk=key(c,Math.floor(x/24),Math.floor(x%24)),B=slotBank();B.flown[sk]=(B.flown[sk]||0)+1}
 p.last=WEEK[day%7]+" "+clock(hour)+(back?" back: ":" out: ")+Math.round(pax/t.seats*100)+"% full ("+pax+"/"+t.seats+") · "+money(profit)}
 let shownDay=-1;
 function tick(){if(!S?.al||!Object.keys(A).length)return;const now=Date.now();if(S.clock==null){S.clock=((S.day||1)-1)*24;S.seen=now}
 const a=S.clock,b=a+Math.min(now-S.seen,6048e5)/36e5*7;S.clock=b;S.seen=now;const events=[];
-for(let d=Math.max(0,Math.floor(a/24)-3);d<=Math.floor(b/24);d++){if(d*24>a)events.push([d*24,null]);for(const p of S.planes){if(!p.r||!A[p.r])continue;const km=dist(p.r,p.h||S.al.hub);if(!daysOf(p,km).includes(d%7))continue;const out=d*24+(p.t??15);for(const [at,back] of [[out,false],[out+airTime(km)+turnOf(p,km)/60,true]])if(at>a&&at<=b)events.push([at,p,d,back])}}
+for(let d=Math.max(0,Math.floor(a/24)-3);d<=Math.floor(b/24);d++){if(d*24>a)events.push([d*24,null]);for(const p of S.planes){if(!p.r||!A[p.r])continue;const km=dist(p.r,p.h||S.al.hub);if(!daysOf(p,km).includes(d%7))continue;const out=d*24+timeOf(p,d%7);for(const [at,back] of [[out,false],[out+airTime(km)+turnOf(p,km)/60,true]])if(at>a&&at<=b)events.push([at,p,d,back])}}
 events.sort((x,y)=>x[0]-y[0]);for(const [,p,d,back] of events)if(p){S.day=d+1;runLeg(p,d,back)}else for(const q of S.planes)if(!q.own)S.cash-=T(q).day;
 const day=Math.floor(b/24);S.day=day+1;for(const k in S.pool||{})if(parseInt(k)<day-4)delete S.pool[k];
 if(events.length||day!=shownDay){shownDay=day;head();save()}}
@@ -436,6 +476,7 @@ const top=add("div","","top");btn("‹",()=>{if(step=="numbers")go({step:"over"}
 if(step=="over"){card(["b",(a.c||a.n)+" "+from],["small",a.n],["p",km.toLocaleString("en-GB")+" km · "+dur(km)+" each way"],["b",(z.c||z.n)+" "+k],["small",z.n]);
 card(["b","Weekly demand"],["p",from+" → "+k+": "+dem*7+" seats"],["p",k+" → "+from+": "+dem*7+" seats"]);
 for(const p of on)btn((p.fn||[p.type]).join(" / ")+" ›",()=>go({step:"flight",plane:p,tab:"schedule"}));
+slotPanel([from,k],card,btn,routeDraw,on[0]);
 btn("✈ New flight",()=>go({step:"numbers",plane:null,fn:null,draft:{t:9}}));
 const hubs=[S.al.hub,...(S.hubs||[])];if(hubs.length>1){const s=add("select","","wide");for(const h of hubs.filter(h=>h!=k))s.add(new Option("Fly from "+h,h));s.value=from;s.onchange=()=>go({from:s.value})}
 if(!hubs.includes(k)){const cost=[0,25e4,75e4,2e6][z.s||3];btn("Open hub · "+money(cost),()=>{if(S.cash<cost){msg.textContent="Not enough cash to open a hub here.";return}S.cash-=cost;(S.hubs||=[]).push(k);save();head();fleet();map();routeDraw()})}}
@@ -443,137 +484,132 @@ else if(step=="numbers"){add("h3","Flight numbers");const c=card(),inputs=[[from
 btn("✓ Confirm",()=>go({step:"flight",tab:"schedule",fn:inputs.map((n,i)=>n.value.trim().toUpperCase()||fn[i])}))}
 else if(step=="pick"){add("h3","Select aircraft");card(["p","Range needed: "+km.toLocaleString("en-GB")+" km"]);
 const free=S.planes.map((p,n)=>({p,n})).filter(({p})=>!p.r&&(p.h||S.al.hub)==from&&T(p).rg>=km);
-for(const {p,n} of free.slice(0,40)){const c=card(["b",p.type||"Airbus A320neo"],["small",S.al.ia+"-"+(101+n)+" · "+T(p).seats+" seats · "+T(p).rg.toLocaleString("en-GB")+" km · at "+from]);btn("Select",()=>{Object.assign(p,{r:k,fn:fn.slice(),t:R.draft.t,f:fair(km),fb:fair(km),turn:0,days:null});p.turn=turnOf(p,km);p.days=daysOf(p,km);save();head();fleet();map();go({step:"flight",plane:p})},c)}
+for(const {p,n} of free.slice(0,40)){const c=card(["b",p.type||"Airbus A320neo"],["small",S.al.ia+"-"+(101+n)+" · "+T(p).seats+" seats · "+T(p).rg.toLocaleString("en-GB")+" km · at "+from]);btn("Select",()=>{Object.assign(p,{times:null,r:k,fn:fn.slice(),t:R.draft.t,f:fair(km),fb:fair(km),turn:0,days:null});p.turn=turnOf(p,km);p.days=daysOf(p,km);save();head();fleet();map();go({step:"flight",plane:p})},c)}
 if(!free.length){card(["p","No free aircraft at "+from+" can fly this route."]);btn("Go to Market",()=>{box.hidden=true;tab("market");for(const x of bar.children)x.classList.toggle("on",x.dataset.tab=="market")})}}
 else{const p=R.plane,air=airTime(km),turn=p?turnOf(p,km):0,out=p?p.t??9:0,when=h=>p?clock(h%24):"--:--",changed=()=>{save();head();routeDraw()};
 if(R.tab=="schedule"){card(["b",from+" ⇄ "+k+" · "+km.toLocaleString("en-GB")+" km"],["small","Demand "+dem*7+" seats a week each way"]);add("h3","Schedule");
 const c=card();for(const [name,x,y,dep] of [[fn[0],from,k,out],[fn[1],k,from,out+air+turn/60]]){const r=add("div","","row",c);add("b",name,"",r);add("span",x+" → "+y,"",r);add("span",when(dep)+" – "+when(dep+air),"",r);add("small",dur(km),"",r);if(x==from)add("p","Turnaround at "+k+": "+(p?turn+" min":"--"),"",c)}
-if(p){c.append(editor2(p,km,changed));add("h3","Aircraft schedule");const days=daysOf(p,km),wrap=card(),who=add("div","","who",wrap);who.append(img(shot()));add("b",S.al.ia+"-"+(101+S.planes.indexOf(p)),"",who);add("em",ICAO[typeOf(p)]||typeOf(p),"",who);timeline(wrap,days,out,air,turn,from,k);
+if(p){if(on.length>1||p.times)btn("Edit days, times and aircraft",()=>go({tab:"aircraft"}),c);else c.append(editor2(p,km,changed));add("h3","Aircraft schedule");const days=daysOf(p,km),wrap=card(),who=add("div","","who",wrap);who.append(img(shot()));add("b",S.al.ia+"-"+(101+S.planes.indexOf(p)),"",who);add("em",ICAO[typeOf(p)]||typeOf(p),"",who);timeline(wrap,days,d=>timeOf(p,d),air,turn,from,k);
 slotCard(p,box,card,btn);card(["b",p.type||"Airbus A320neo"],["small",T(p).seats+" seats · "+Math.round(days.length*2*air)+" flying hours a week"])}
 else btn("✈ Assign aircraft",()=>go({step:"pick"}))}
+else if(R.tab=="aircraft"){if(!p)card(["p","Assign an aircraft first."]);else crewTab(k,from,km,fn,add,card,btn)}
 else if(R.tab=="manage"){if(!p)card(["p","Assign an aircraft first."]);else{const seats=T(p).seats,days=daysOf(p,km).length;card(["b",p.type||"Airbus A320neo"],["small",seats+" seats"]);
-for(const [i,x,y,key,hour] of [[0,from,k,"f",out],[1,k,from,"fb",(out+air+turn/60)%24]]){const fare=p[key]||p.f;let load=0;for(let n=0;n<200;n++)load+=rollLoad(dem,seats,hour,fare,fair(km));const pax=Math.round(seats*load/20000),profit=days*(pax*fare-(km*18+1500)*(.1+.9*seats/180)/2);
+for(const [i,x,y,key,hour] of [[0,from,k,"f",out],[1,k,from,"fb",(out+air+turn/60)%24]]){const fare=p[key]||p.f;let load=0;for(let n=0;n<200;n++)load+=rollLoad(dem,seats,hour,fare,fair(km));const pax=Math.round(seats*load/20000),profit=days*legProfit(pax,seats,fare,km);
 add("h3",fn[i]+" · "+x+" → "+y);const c=card(["p","Weekly passengers: about "+pax*days+" / "+seats*days+" seats"],["b","Weekly profit: "+money(profit)]),r=add("div","","row",c),step_=Math.max(1,Math.round(fair(km)/20)),set=v=>{p[key]=Math.max(1,v);changed()};
 btn("−",()=>set(fare-step_),r,"");add("b",money(fare),"",r);btn("+",()=>set(fare+step_),r,"")}
 if(!p.own)card(["small","Lease: "+money(T(p).day*7)+" a week, not included above."]);
 btn("Close flight",()=>{Object.assign(p,{r:"",fn:null,fb:0,f:0,days:null});save();head();fleet();map();go({step:"over",plane:null})})}}
 else{add("h3","Itinerary");card(["p","1 stop · "+dur(km*2)+" flying time"]);for(const [x,y,name] of [[from,k,fn[0]],[k,from,fn[1]]]){card(["b",(A[x].c||A[x].n)+" "+x]);card(["b",name+" · "+x+" → "+y],["small",km.toLocaleString("en-GB")+" km · "+dur(km)+" · demand "+dem+"/day"])}card(["b",(a.c||a.n)+" "+from])}
-const nav=add("nav","");for(const [t,l] of [["schedule","Schedule"],["manage","Manage"],["itinerary","Itinerary"]])btn(l,()=>go({tab:t}),nav,R.tab==t?"on":"")}}
-function editor2(p,km,changed){const d={t:p.t??9,turn:p.turn,days:p.days};return schedEditor(p,km,d,()=>{Object.assign(p,{t:d.t,turn:d.turn,days:d.days});changed()})}
+const nav=add("nav","");for(const [t,l] of [["schedule","Schedule"],["aircraft","Aircraft"],["manage","Manage"],["itinerary","Itinerary"]])btn(l,()=>go({tab:t}),nav,R.tab==t?"on":"")}}
+function editor2(p,km,changed){const d={t:p.t??9,turn:p.turn,days:p.days};return schedEditor(p,km,d,()=>{if(d.t!=p.t)p.times=null;Object.assign(p,{t:d.t,turn:d.turn,days:d.days});changed()})}
 
 // WASG Annex 12.7 (8 Dec 2026), Level 3 for NS26, NW26, NS27, plus LGA and DCA (FAA slot rules)
 const L3=["ACC ACE ADL AGP AHB AJF AKL ALC AMS AOK ARN AYT BCN BDS BER BGO BGY BHX BIO BKI BKK BLL BLQ BNE BOG BOM BRI BRS BRU BVC CAG CAN CCU CDG CFU CGH CGN CHC CHQ CIA CJU CKG CMB CMN CNS CNX CPH CPT CSX CTA CTU DCA DEL DLC DMK DMM DPS DRW DUB DUR DUS DXB EFL EIN ELQ EVE FAO FCO FLR FNC FOC FRA FSC FUE FUK GMP GOA GOH GOT GPA GRU GVA HAJ HAK HAM HAN HAV HEL HER HGH HKG HKT HND IBZ ICN ISB IST JAV JED JFK JHB JKH JMK JNB JSH JTR KBP KCH KEF KGS KHI KIT KIX KLX KMG KRK KTI KUL LBA LCY LGA LGK LGW LHE LHR LIM LIN LIS LMP LPA LTN LYR MAA MAD MAH MAN MEL MEX MNL MUC MXP NAP NCE NKG NRT NTE NUM OLB OOL OPO ORY OSL PAS PEK PEN PER PEW PKX PMI PMO PNL POZ PRG PVG RAI RAK RBA REC RHO RTM RUH SAW SDU SFJ SGN SHA SID SIN STN STR SVG SVO SYD SYX SZX TAO TFN TFS TFU TIF TLV TOS TPE TRD TRN TSF TSN TUN URC USM VCE VIE VKO VLC VOL VRA WAW WLG WUH XIY XMN YTZ YVR YYZ ZQN ZRH ZTH","ACC ACE ADL AGP AHB AJF AJR AKL ALC AMS ARN ATH BCN BDS BER BGO BGY BHX BIO BKI BKK BLL BLQ BNE BOG BOM BRI BRS BRU BVC CAG CAN CCU CDG CGH CGN CHC CIA CJJ CJU CKG CMB CMN CNS CNX CPH CPT CSX CTA CTU DCA DEL DLC DMK DMM DPS DRW DUB DUR DUS DXB EIN ELQ EVE FCO FLR FNC FOC FRA FUE FUK GMP GOA GOH GOT GRU GVA HAJ HAK HAM HAN HAV HEL HGH HKG HKT HND ICN INN ISB IST JAV JAZ JED JFK JHB JNB KBP KCH KEF KHI KIX KMG KRK KTI KTT KUL LCY LGA LGK LGW LHE LHR LIM LIN LIS LPA LTN LYR MAA MAD MAN MEL MEX MNL MUC MXP NAP NCE NKG NRT NUM OOL OPO ORY OSL OTP PEK PEN PER PEW PKX PMI PMO POZ PRG PUS PVG RAI RAK RBA RMH RTM RUH RVN SAW SDU SFJ SGN SHA SID SIN STN STR SVG SVO SYD SYX SZX TAE TAO TFN TFS TFU TIF TLV TOS TPE TRD TRN TSF TSN TUN URC USM VCE VIE VKO VLC VRA WAW WLG WUH XIY XMN YTZ YVR YYZ ZQN ZRH","ACC ACE ADL AGP AHB AJF AKL ALC AMS AOK ARN ATH AYT BCN BDS BER BGO BGY BHX BIO BKI BKK BLL BLQ BNE BOG BOM BRI BRS BRU BVC CAG CAN CCU CDG CFU CGH CGN CHC CHQ CIA CJJ CJU CKG CMB CMN CNS CNX CPH CPT CSX CTA CTU DCA DEL DLC DMK DMM DPS DRW DUB DUR DUS DXB EFL EIN ELQ EVE FAO FCO FLR FNC FOC FRA FSC FUE FUK GMP GOA GOH GOT GPA GRU GVA HAJ HAK HAM HAN HAV HEL HER HGH HKG HKT HND IBZ ICN ISB IST JAV JAZ JED JFK JHB JKH JMK JNB JSH JTR KBP KCH KEF KGS KHI KIT KIX KLX KMG KRK KTI KUL LBA LCY LGA LGK LGW LHE LHR LIM LIN LIS LMP LPA LTN LYR MAA MAD MAH MAN MEL MEX MNL MUC MXP NAP NCE NKG NRT NTE NUM OLB OOL OPO ORY OSL OTP PAS PEK PEN PER PEW PKX PMI PMO PNL POZ PRG PUS PVG RAI RAK RBA RHO RTM RUH SAW SDU SFJ SGN SHA SID SIN STN STR SVG SVO SYD SYX SZX TAE TAO TFN TFS TFU TIF TLV TOS TPE TRD TRN TSF TSN TUN URC USM VCE VIE VKO VLC VOL VRA WAW WLG WUH XIY XMN YTZ YVR YYZ ZQN ZRH ZTH"].map(x=>new Set(x.split(" ")));const LEVEL3={has:k=>L3[season()<3?season():season()%2?1:2].has(k)};
 const TIGHT=new Set("LHR LGW LGA HND AMS CDG ORY BOM DCA CGH".split(" "));
+const timeOf=(p,d)=>p.times?.[d%7]??p.t??15;
 const slotKey=p=>[p.h||S.al.hub,p.r,p.t??15,p.turn,(p.days||[]).join("")].join();
-function moves(p,t=p.t??15){const h=p.h||S.al.hub,km=dist(p.r,h),air=airTime(km),back=t+air+turnOf(p,km)/60,out=[];for(const d of daysOf(p,km))for(const [code,at] of [[h,t],[p.r,t+air],[p.r,back],[h,back+air]])if(LEVEL3.has(code)){const x=(d*24+at)%168;out.push([code,Math.floor(x/24),Math.floor(x%24)])}return out}
-function freeSlots(code,day,hour){let v=7;for(const c of code+day+"-"+hour)v=(v*31+c.charCodeAt(0))%9973;const peak=(hour>=6&&hour<10)||(hour>=16&&hour<21);return TIGHT.has(code)?v%(peak?2:4):peak?v%3:3+v%6}
+function moves(p){const h=p.h||S.al.hub,km=dist(p.r,h),air=airTime(km),out=[];for(const d of daysOf(p,km)){const t=timeOf(p,d),back=t+air+turnOf(p,km)/60;for(const [code,at] of [[h,t],[p.r,t+air],[p.r,back],[h,back+air]])if(LEVEL3.has(code)){const x=(d*24+at)%168;out.push([code,Math.floor(x/24),Math.floor(x%24)])}}return out}
+function freeSlots(code,day,hour){let v=7;for(const c of code+day+"-"+hour)v=(v*31+c.charCodeAt(0))%9973;const peak=(hour>=6&&hour<10)||(hour>=16&&hour<21);return TIGHT.has(code)?(peak?+!(v%5):v%3):peak?v%3:3+v%6}
 const SEASON=182,season=()=>Math.floor(((S.day||1)-1)/SEASON),seasonName=n=>(n%2?"Winter":"Summer")+" season "+(Math.floor(n/2)+1);
 const ends=p=>[p.h||S.al.hub,p.r].filter(k=>LEVEL3.has(k)),needsSlots=p=>ends(p).length>0;
-const bal=(x,k)=>(x.left[k]||0)+(x.leased?.[k]||0);
-const hasSlots=p=>{roll(p);payLeases(p);return!needsSlots(p)||p.slots?.season==season()&&p.slots.sig==slotKey(p)&&ends(p).every(k=>bal(p.slots,k)>0)};
-const blank=p=>({season:season(),sig:slotKey(p),left:{},got:{},used:{},price:{},leased:{},gf:{},full:(S.day-1)%SEASON<14});
-// season change: a full season with 80% use earns a point, two in a row make the series grandfathered
-function roll(p){const x=p.slots;if(!x||x.season>=season()||!p.r||!A[p.r])return;const sig=slotKey(p),h=p.hist?.sig==x.sig?p.hist.c:{},c={},skipped=season()-x.season>1;
-for(const k in x.got){const used=(x.used[k]||0)>=.8*x.got[k],gf=x.gf?.[k];const n=gf?(used?2:0):x.full&&used&&!skipped?(h[k]?.streak||0)+1:0;if(n)c[k]={streak:n,n:x.got[k]}}
-p.hist={sig:x.sig,c};delete p.slots;if(x.sig!=sig)return;const keep=ends(p).filter(k=>c[k]?.streak>=2);if(!keep.length)return;
-const y=p.slots=blank(p);y.full=true;for(const k of keep){y.left[k]=y.got[k]=needed(p);y.price[k]=0;y.gf[k]=1}}
-// new entrant: the fewer weekly slots held within 90 km, the bigger the boost (none from 7 up)
-const nearHeld=code=>S.planes.reduce((t,q)=>q.r&&A[q.r]&&q.slots?.season==season()?t+moves(q).filter(m=>q.slots.got[m[0]]&&A[m[0]]&&dist(m[0],code)<=90).length:t,0);
-const entrant=code=>Math.max(0,1-nearHeld(code)/7);
-const room=(p,[code,day,hour])=>{const free=freeSlots(code,day+7*(season()%3),hour),used=S.planes.reduce((t,q)=>q!=p&&q.r&&A[q.r]&&q.slots?.season==season()&&q.slots.got[code]?t+moves(q).filter(m=>m[0]==code&&m[1]==day&&m[2]==hour).length:t,0);return(entrant(code)>0?free:Math.ceil(free/2))-used};
-// lease contracts: a number of weekly slots from another airline for 1, 2 or 4 seasons, billed each season
-const weekly=(p,code)=>moves(p).filter(x=>x[0]==code).length,TERMS={1:3,2:2.8,4:2.5},rate=(code,len)=>Math.round((TIGHT.has(code)?800:250)*TERMS[len]);
+// slots: each series is airport|day|hour, one movement a week
+const TERMS={1:1,2:.93,4:.85},AI=["Nordwind Air","Cobalt Airways","Meridian","Atlas Blue","Kestrel Jet"],DUE=28;
 const luck=t=>{let v=11;for(const c of t)v=(v*37+c.charCodeAt(0))%9973;return v};
-function leaseOffer(p,code){const week=Math.floor((S.day-1)/7),v=luck(code+"w"+week+(S.al.ic||""));
-return{week,k:v%(TIGHT.has(code)?12:6)?0:Math.max(1,Math.ceil(weekly(p,code)*(.25+(v%5)*.1)))}}
-function payLeases(p){if(!p.leases||!p.r||!A[p.r])return;for(const code in p.leases){const l=p.leases[code];if(l.sig!=slotKey(p)||season()>l.end){delete p.leases[code];continue}
-if(p.slots?.season==season()&&p.slots.paid?.[code])continue;const n=l.k*weeksLeft(),cost=n*l.rate;if(!unlimited()&&S.cash<cost){delete p.leases[code];continue}
-if(p.slots?.season!=season()||p.slots.sig!=l.sig)p.slots=blank(p);const x=p.slots;(x.leased||={})[code]=n;(x.paid||={})[code]=1;S.cash-=cost}}
-const weeksLeft=()=>Math.max(1,Math.ceil((SEASON-((S.day||1)-1)%SEASON)/7)),needed=p=>2*daysOf(p,dist(p.r,p.h||S.al.hub)).length*weeksLeft();
-function offer(p,code,want){const m=moves(p).filter(x=>x[0]==code),price=Math.round((TIGHT.has(code)?800:250)*(m.some(([,,h])=>h>=6&&h<10||h>=16&&h<21)?1.5:1));
-// airport capacity: each day and hour has limited free weekly slots, shared by your whole fleet. New entrants can use all of them, others half
-let share=m.filter(x=>room(p,x)>0).length/m.length;
-const past=p.hist?.sig==slotKey(p)&&p.hist.c[code];if(past)share=Math.max(share,Math.min(1,past.n/want));
-return{n:Math.round(want*share),price}}
-function grant(p,code,n,price){let x=p.slots;if(!x||x.season!=season()||x.sig!=slotKey(p)){if(x&&x.season==season())for(const k in x.left)S.cash+=x.left[k]*(x.price[k]||0);x=p.slots=blank(p)}
-S.cash-=n*price-(x.left[code]||0)*(x.price[code]||0);x.left[code]=n;x.got[code]=n+(x.used[code]||0);x.price[code]=price}
-function grandfather(){if(!S?.al||!Object.keys(A).length)return;let changed=0;for(const p of S.planes){if(p.slot&&p.r&&A[p.r]&&!p.slots&&p.slot==slotKey(p)){const n=needed(p),x={season:season(),sig:p.slot,left:{},got:{},used:{},price:{}};for(const k of ends(p))x.left[k]=x.got[k]=n;p.slots=x;changed=1}if(p.slot){delete p.slot;changed=1}}if(!S.slotsOn){for(const p of S.planes)if(p.r&&A[p.r]){p.slot=slotKey(p)}S.slotsOn=1;changed=1}if(changed)save()}
-setInterval(grandfather,500);
-const offers=new WeakMap;
-function slotCard(p,box,card,btn){roll(p);if(!needsSlots(p))return;const c=card(["b","Airport slots · "+seasonName(season())],["small",SEASON-((S.day||1)-1)%SEASON+" game days left this season"]),say=t=>c.append(el("p",t)),mine=p.slots?.season==season()&&p.slots.sig==slotKey(p);
-for(const code of ends(p)){const have=mine&&p.slots.left[code]||0,lent=mine&&p.slots.leased?.[code]||0,need=needed(p),streak=p.hist?.sig==slotKey(p)&&p.hist.c[code]?.streak||0;say(code+": "+have+" movements held"+(lent?" + "+lent+" leased":"")+" · "+need+" needed to fly the rest of the season");
-say(mine&&p.slots.gf?.[code]?"Grandfather rights: renewed free each season while you use at least 80%.":"Grandfather rights: "+streak+" of 2 full seasons. Hold the slots from the first 14 days and use at least 80%. Changing the route or schedule starts again.");
-if(entrant(code)>0)say("New entrant: you can apply for all the free slots here. Airlines with 7 or more a week get half.");
-const i=el("input");i.type="number";i.min=1;i.max=2000;i.value=Math.max(1,need-have-lent);c.append(i);
-btn("Apply at "+code,()=>{const want=Math.max(1,Math.min(2000,i.value|0));offers.set(p,{...offers.get(p),[code]:{...offer(p,code,want),want,have,sig:slotKey(p)}});routeDraw()},c);
-{const l=p.leases?.[code],key="L"+code,week=Math.floor((S.day-1)/7),redo=()=>{save();head();routeDraw()};
-if(l){const left=l.end-season();say("Lease: "+l.k+" weekly slots at "+money(l.rate)+" a movement, billed each season. "+(left?left+" more season"+(left>1?"s":"")+" after this one.":"Ends after this season.")+" Changing the route or schedule cancels it.");
-if(!left){if(l.refused)say("The owner won’t renew this lease.");else for(const len of [1,2,4]){const price=Math.round(rate(code,len)*1.1);btn("Renew for "+len+" season"+(len>1?"s":"")+" · "+money(price)+" a movement",()=>{if(luck(code+season()+l.k+(S.al.ic||""))%5==0)l.refused=1;else Object.assign(l,{end:season()+len,rate:price});redo()},c)}}
-else{const fee=Math.round(l.k*26*l.rate/2);btn("End lease early · "+money(fee),()=>{if(!unlimited()&&S.cash<fee){msg.textContent="Not enough cash to end this lease.";return}S.cash-=fee;delete p.leases[code];if(p.slots?.leased)delete p.slots.leased[code];redo()},c)}}
-else if(need>have){const q=offers.get(p)?.[key];
-if(q?.week!=week||q.sig!=slotKey(p))btn("Look for a lease at "+code,()=>{offers.set(p,{...offers.get(p),[key]:{...leaseOffer(p,code),sig:slotKey(p)}});routeDraw()},c);
-else if(!q.k)say("No airline will lease slots at "+code+" this week.");
-else{say("An airline will lease you "+q.k+" weekly slots.");for(const len of [1,2,4]){const price=rate(code,len),cost=q.k*weeksLeft()*price;btn(len+" season"+(len>1?"s":"")+" · "+money(cost)+" now",()=>{if(!unlimited()&&S.cash<cost){msg.textContent="Not enough cash for this lease.";return}(p.leases||={})[code]={sig:slotKey(p),k:q.k,rate:price,end:season()+len-1};delete offers.get(p)[key];payLeases(p);redo()},c)}}}}
-const o=offers.get(p)?.[code];if(o&&o.sig==slotKey(p)){if(!o.n)say("Refused: the airport is full at these times. Try another departure time.");else{say("Offered "+o.n+" of "+o.want+" at "+money(o.price)+" each: "+money(o.n*o.price));btn("Pay and accept",()=>{if(S.cash<o.n*o.price){msg.textContent="Not enough cash for these slots.";return}grant(p,code,have+o.n,o.price);delete offers.get(p)[code];save();head();routeDraw()},c)}}}}
+const sday=()=>((S.day||1)-1)%SEASON,weeksLeft=()=>Math.max(1,Math.ceil((SEASON-sday())/7));
+const key=(c,d,h)=>c+"|"+d+"|"+h,parts=k=>{const [c,d,h]=k.split("|");return[c,+d,+h]},slotName=k=>{const [c,d,h]=parts(k);return c+" "+WEEK[d]+" "+clock(h)};
+const peak=h=>h>=6&&h<10||h>=16&&h<21,price=k=>{const [c,,h]=parts(k);return(TIGHT.has(c)?800:250)*26*(peak(h)?2:1)};
+const pay=n=>{if(!unlimited()&&S.cash<n){msg.textContent="Not enough cash: "+money(n)+" needed.";return false}if(!unlimited())S.cash-=n;return true};
+function slotBank(){let B=S.slots2;
+if(!B){B=S.slots2={season:season(),held:{},flown:{},full:{},streak:{},perm:{},bought:{},leases:[],wait:[],next:[],week:0,note:""};
+const o=S.slotBank;if(o){const have={...o.held};for(const l of o.leases||[])have[l.code]=(have[l.code]||0)+l.n;for(const p of S.planes)if(p.r&&A[p.r])for(const [c,d,h] of moves(p))if(have[c]>0){have[c]--;const k=key(c,d,h);B.held[k]=(B.held[k]||0)+1;if(o.perm?.[c])B.perm[k]=1}delete S.slotBank}}
+if(B.season<season()){const gap=season()-B.season,held={},streak={},perm={};
+for(const k in B.held){const good=(B.flown[k]||0)>=.8*B.held[k]*26,n=(B.perm[k]||B.bought[k])&&(good||B.bought[k]&&gap==1&&good)?2:B.full[k]&&good&&gap==1?2:0;
+if(n>=2){held[k]=B.held[k];perm[k]=1;streak[k]=2}}
+Object.assign(B,{season:season(),held,streak,perm,flown:{},full:{},wait:[]});for(const k in held)B.full[k]=1;
+B.leases=B.leases.filter(l=>l.end>=B.season&&pay(l.rate));
+const asked=B.next;B.next=[];for(const k of asked)if(room(k)>0&&pay(price(k))){grant(k);B.full[k]=1}}
+const week=Math.floor((S.day-1)/7);if(week!=B.week){B.week=week;B.wait=B.wait.filter(k=>{const [c]=parts(k);if(luck(k+week)%(TIGHT.has(c)?20:7)||!pay(price(k)*weeksLeft()/26))return true;grant(k);B.note="Waitlist came through: "+slotName(k)+".";return false})}
+return B}
+function grant(k){const B=S.slots2;if(!B.held[k])B.full[k]=sday()<14;B.held[k]=(B.held[k]||0)+1}
+const owned=k=>slotBank().held[k]||0,leased=k=>slotBank().leases.filter(l=>l.key==k).length,total=k=>owned(k)+leased(k);
+const allKeys=()=>[...new Set([...Object.keys(slotBank().held),...slotBank().leases.map(l=>l.key)])];
+const entrant=code=>allKeys().reduce((t,k)=>{const c=parts(k)[0];return c==code?t+total(k):t},0)<7;
+// capacity left by other airlines; historic holders are served first, new entrants may take all that is left
+function room(k){const [c,d,h]=parts(k),f=freeSlots(c,d+7*(season()%3),h);return(entrant(c)?f:Math.ceil(f/2))-owned(k)}
+const needKeys=p=>moves(p).map(x=>key(...x));
+function claims(){const used={},ok=new Set;for(const p of S.planes){if(!p.r||!A[p.r])continue;const need={};for(const k of needKeys(p))need[k]=(need[k]||0)+1;
+if(Object.keys(need).every(k=>(used[k]||0)+need[k]<=total(k))){ok.add(p);for(const k in need)used[k]=(used[k]||0)+need[k]}}return{used,ok}}
+const hasSlots=p=>!needsSlots(p)||claims().ok.has(p);
+// what one flying day still lacks if it departs "shift" hours later
+function lacking(p,d,shift){const q={...p,days:[d],times:{[d]:(timeOf(p,d)+shift+24)%24}},used=claims().used,mine=claims().ok.has(p)?needKeys(p):[];
+return needKeys(q).filter(k=>total(k)-(used[k]||0)+(mine.includes(k)?1:0)<1)}
+function take(keys){const cost=keys.reduce((t,k)=>t+Math.round(price(k)*weeksLeft()/26),0);if(!pay(cost))return false;keys.forEach(grant);return true}
+// coordinator: allocate as asked, else counter-offer the nearest time that works, else waitlist
+function coordinate(p){return daysOf(p,dist(p.r,p.h||S.al.hub)).map(d=>{const want=lacking(p,d,0);if(!want.length)return{d};if(want.every(k=>room(k)>0))return take(want)?{d,got:want.length}:{d,poor:1};
+for(const s of[1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){const l=lacking(p,d,s);if(l.every(k=>room(k)>0))return{d,shift:s,keys:l}}return{d,full:want}})}
+const replies=new WeakMap;
+function slotPanel(codes,card,btn,redraw,p){const B=slotBank(),done=()=>{save();head();redraw()},{used}=claims(),say=(t,to)=>to.append(el("p",t)),left=SEASON-sday();
+const cal=card(["b",seasonName(season())+" · day "+(sday()+1)+" of "+SEASON],["small",sday()<DUE?"Hand back unwanted slots in the next "+(DUE-sday())+" days for a refund.":left<=28?"Requests for next season are open.":"Next season’s requests open in "+(left-28)+" days."]);if(B.note)say(B.note,cal);
+if(p&&needsSlots(p)){const c=card(["b","This flight"],["small",entrant(ends(p)[0])?"New entrant priority":"Standard priority"]),need=needKeys(p).filter(k=>!total(k));
+say(claims().ok.has(p)?"All slots held. This aircraft can fly.":"Missing slots, so this aircraft can’t fly yet.",c);
+btn("Request slots from the coordinator",()=>{replies.set(p,coordinate(p));done()},c);
+for(const r of replies.get(p)||[]){const day=WEEK[r.d];if(r.got)say(day+": allocated as requested.",c);else if(r.poor)say(day+": not enough cash.",c);
+else if(r.keys){const t=(timeOf(p,r.d)+r.shift+24)%24;say(day+": full. Counter-offer: depart "+clock(t)+".",c);btn("Accept "+day+" "+clock(t),()=>{if(take(r.keys)){(p.times||={})[r.d]=t;replies.set(p,replies.get(p).filter(x=>x!=r));done()}},c)}
+else if(r.full){say(day+": full, no alternative within 6 hours.",c);btn("Join waitlist for "+day,()=>{B.wait.push(...r.full.filter(k=>!B.wait.includes(k)));replies.set(p,replies.get(p).filter(x=>x!=r));done()},c)}}
+if(left<=28&&need.length)btn("Request these for next season",()=>{B.next.push(...needKeys(p).filter(k=>!total(k)&&!B.next.includes(k)));B.note="Requests filed for next season.";done()},c)}
+const mine=card(["b","Your slots"]),keys=allKeys().sort();if(!keys.length)say("You don’t hold any slots yet.",mine);
+for(const k of keys){const d=el("details"),sum=el("summary"),l=B.leases.find(l=>l.key==k);sum.append(el("b",slotName(k)),el("span",(total(k)-(used[k]||0))+" of "+total(k)+" free"));d.append(sum);mine.append(d);const box=el("div","","plane");d.append(box);
+if(owned(k)){say((B.perm[k]?"Grandfathered":B.bought[k]?"Bought":"No grandfather rights yet")+" · flown "+Math.floor(B.flown[k]||0)+" of "+Math.ceil(.8*owned(k)*26)+" needed",box);
+btn("Hand back"+(sday()<DUE?" for a refund":" (no refund)"),()=>{if(sday()<DUE&&!B.perm[k]&&!unlimited())S.cash+=Math.round(price(k)*weeksLeft()/26);if(!--B.held[k])delete B.held[k],delete B.perm[k],delete B.bought[k];done()},box);
+if(B.perm[k]||B.bought[k])btn("Sell for "+money(price(k)*6),()=>{if(!unlimited())S.cash+=price(k)*6;if(!--B.held[k])delete B.held[k],delete B.perm[k],delete B.bought[k];done()},box)}
+if(l){const more=l.end-season();say("Leased from "+l.owner+" at "+money(l.rate)+" a season, "+(more?more+" more after this.":"ends after this season."),box);
+if(!more&&!l.refused)btn("Renew · "+money(Math.round(l.rate*1.1)),()=>{if(luck(k+season()+l.owner)%5==0)l.refused=1;else{l.end++;l.rate=Math.round(l.rate*1.1)}done()},box);if(l.refused)say(l.owner+" won’t renew.",box)}}
+const week=Math.floor((S.day-1)/7);for(const code of codes.filter(c=>LEVEL3.has(c))){const c=card(["b",code+" slot market"],["small","Offers change weekly."]);B.sold||={};
+const near=p?moves(p).filter(m=>m[0]==code):[];
+for(let i=0;i<4;i++){const v=luck(code+week+"m"+i),m=near[v%(near.length||1)],d=m?m[1]:v%7,h=m?(m[2]+(v%5)-2+24)%24:6+v%16,k=key(code,d,h),owner=AI[(v>>3)%AI.length],id=week+k+i;if(B.sold[id])continue;
+const e=el("details"),sum=el("summary");sum.append(el("b",slotName(k)),el("span",owner));e.append(sum);const box=el("div","","plane");e.append(box);c.append(e);const buy=price(k)*8;
+btn("Buy · "+money(buy),()=>{if(pay(buy)){grant(k);B.bought[k]=1;B.sold[id]=1;done()}},box);
+for(const len of[1,2,4]){const rate=Math.round(price(k)*1.5*TERMS[len]);btn("Lease "+len+" season(s) · "+money(rate)+" each",()=>{if(pay(Math.round(rate*weeksLeft()/26))){B.leases.push({key:k,owner,rate,end:season()+len-1});B.sold[id]=1;done()}},box)}
+for(const x of Object.keys(B.held).filter(x=>parts(x)[0]==code&&x!=k).slice(0,6)){const fee=Math.max(1000,price(k)-price(x));btn("Swap my "+slotName(x)+" · fee "+money(fee),()=>{if(!pay(fee))return;const keep=B.perm[x]||B.bought[x];if(!--B.held[x])delete B.held[x],delete B.perm[x],delete B.bought[x];grant(k);if(keep)B.bought[k]=1;B.sold[id]=1;done()},box)}}}}
+function slotCard(p,box,card,btn){slotPanel(ends(p),card,btn,routeDraw,p)}
+// expected load factor for one day, both directions
+function dayLoad(p,d,km){const dem=demand(p.r,p.h||S.al.hub),seats=T(p).seats,out=timeOf(p,d),at=h=>{h=Math.floor(h)%24;const want=dem*HOURS[h];return Math.min(100,(25+45*dem/(dem+80)+25*want/(want+seats))*Math.min(1.15,Math.pow(fair(km)/p.f,1.3))*(.3+.7*HOURS[h]))};
+return Math.round(Math.min(100,(at(out)+at(out+airTime(km)+turnOf(p,km)/60))/2*DOW[d%7]))}
+function crewTab(k,from,km,fn,add,card,btn){
+const here=q=>(q.h||S.al.hub)==from,on=S.planes.filter(q=>q.r==k&&here(q)),pool=[...on,...S.planes.filter(q=>!q.r&&here(q)&&T(q).rg>=km).slice(0,30)],lead=on[0],air=airTime(km);
+const name=q=>S.al.ia+"-"+(101+S.planes.indexOf(q)),who=d=>on.find(q=>daysOf(q,km).includes(d)),say=t=>{msg.textContent=t};
+// apply a whole week at once: plan is a list of {d,q,t}
+const apply=plan=>{if(!plan.length)return say("A flight needs at least one day. Use Close flight on the Manage tab to remove it.");
+for(const q of pool){const days=plan.filter(x=>x.q==q).map(x=>x.d).sort();if(days.length&&!daysFit(days,gapDays(q,km)))return say(name(q)+" can’t get back in time to fly days that close together. Pick another aircraft.")}
+const base={f:lead.f,fb:lead.fb,t:lead.t??9};
+for(const q of pool){const mine=plan.filter(x=>x.q==q);if(mine.length)Object.assign(q,{r:k,fn:fn.slice(),f:q.r==k?q.f:base.f,fb:q.r==k?q.fb:base.fb,t:q.r==k?q.t??base.t:base.t,turn:q.r==k?q.turn:0,days:mine.map(x=>x.d).sort(),times:Object.fromEntries(mine.map(x=>[x.d,x.t]))});
+else if(q.r==k)Object.assign(q,{r:"",fn:null,f:0,fb:0,days:null,times:null})}
+if(!R.plane||R.plane.r!=k)R.plane=pool.find(q=>q.r==k);say("");save();head();fleet();map();routeDraw()};
+const week=()=>[0,1,2,3,4,5,6].flatMap(d=>{const q=who(d);return q?[{d,q,t:timeOf(q,d)}]:[]});
+// departure times your held slots allow on each day, not counting slots other routes are using
+const taken={};for(const q of S.planes)if(q.r&&A[q.r]&&!(q.r==k&&here(q)))for(const x of needKeys(q))taken[x]=(taken[x]||0)+1;
+const slotTimes=d=>{const out=[];for(let h=0;h<24;h++){if(LEVEL3.has(from)){const x=key(from,d,h);if(total(x)>(taken[x]||0))out.push(h)}else if(LEVEL3.has(k)){const x=key(k,d,h),t=Math.ceil((h-air)*60+.01)/60;if(t>=0&&total(x)>(taken[x]||0))out.push(t)}}return out};
+const top=card(["b","Weekly rota · "+fn[0]],["small","Choose the aircraft and departure time for each day. Load and profit are estimates for the round trip; real flights vary from week to week."]);
+if(LEVEL3.has(from)||LEVEL3.has(k))btn("Build the week from my slots",()=>{const plan=[];for(let d=0;d<7;d++){const times=slotTimes(d);if(!times.length)continue;const t=times.reduce((a,b)=>HOURS[Math.floor(b)]>HOURS[Math.floor(a)]?b:a);
+const q=[who(d),...pool].find(q=>q&&daysFit([...plan.filter(x=>x.q==q).map(x=>x.d),d],gapDays(q,km)));if(q)plan.push({d,q,t})}
+if(!plan.length)return say("You hold no free slots for this flight yet. Request some on the Schedule tab.");apply(plan)},top);
+let sum=0,seats=0,total_=0;
+for(let d=0;d<7;d++){const q=who(d),c=card(["b",WEEK[d]]),r=add("div","","row",c),sel=add("select","","",r);sel.add(new Option("No flight",""));pool.forEach((x,i)=>sel.add(new Option(name(x)+" · "+typeOf(x),i)));sel.value=q?pool.indexOf(q):"";
+sel.onchange=()=>{const next=week().filter(x=>x.d!=d);if(sel.value!=="")next.push({d,q:pool[+sel.value],t:q?timeOf(q,d):lead.t??9});apply(next)};
+const slots=slotTimes(d);if(slots.length)add("small","Your slots: "+slots.map(clock).join(", "),"",c);
+if(!q)continue;const i=add("input","","",r);i.type="time";i.value=clock(timeOf(q,d));i.onchange=()=>{const [h,m]=i.value.split(":").map(Number);if(!isNaN(h))apply(week().map(x=>x.d==d?{...x,t:h+m/60}:x))};
+const n=T(q).seats,pct=dayLoad(q,d,km),money_day=legProfit(n*pct/100,n,q.f,km)+legProfit(n*pct/100,n,q.fb||q.f,km);sum+=pct*n;seats+=n;total_+=money_day;
+add("p",pct+"% full · "+money(Math.round(money_day)),"",c);if(lacking(q,d,0).length)add("small","Missing slots for this day","bad",c)}
+if(seats)card(["b","Average load "+Math.round(sum/seats)+"% · "+money(Math.round(total_))+" a week"],["small","Before lease costs."]);
+for(const q of on.filter(q=>!hasSlots(q)))btn(name(q)+" is grounded: get its missing slots",()=>{R.plane=q;R.tab="schedule";routeDraw()})}
 </script></html>
 
-<style>
-:root:root:root{--a:#6470c4;--b:#f4f1fa;--c:#ffffffc7;--t:#2b2d4a;color-scheme:light}
-body,body.game,body.game #t-fleet,body.game #t-market,body.game #t-liv,body.game #t-bank,#route{background:linear-gradient(165deg,#fde8dc 0%,#eee4f6 45%,#dcebf8 100%)!important;background-attachment:fixed!important;color:var(--t)}
-section,details,.card,#fleet p,#ed .lg{background:#ffffffb8!important;border:1px solid #ffffff!important;border-radius:20px;box-shadow:0 6px 24px #6470c414;color:var(--t)}
-button,.seg button{background:#6470c4;color:#fff;border:0;border-radius:14px;box-shadow:none;font-weight:600}
-input,select,#ed select,#ed button,#ed input[type=text],#ed code,#sheet select,.sched input,.sched select{background:#fff!important;color:var(--t)!important;border:1px solid #dcd8ee!important;border-radius:12px}
-#t-liv h2,#ed h3,#ed label{color:var(--t)!important}
-.days button,.step button,.makers button{background:#ebe8f7;color:var(--t)}.days .on{background:#6470c4;color:#fff}.makers .on{color:var(--a);border-color:var(--a)}
-.good{color:#1f8a5b}.bad{color:#c2475a}
-#sheet{background:#ffffffe0!important;color:var(--t)!important;border:1px solid #fff!important;bottom:calc(env(safe-area-inset-bottom,0px) + 76px)!important}
-body.game #msg{background:#fffffff0!important;color:var(--t)!important}
-body.game #game>section:first-child{background:none!important;border:0!important;box-shadow:none}
-body.game #game>section:first-child>button,body.game #hd,body.game #stat{display:none}
-#money{color:var(--t)!important;text-shadow:none!important}#money:not(:empty){background:#ffffffd9;border-radius:99px;padding:6px 14px;left:50%!important;right:auto!important;transform:translateX(-50%);white-space:nowrap}
-#bar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-width:460px;margin:auto;display:flex;gap:4px;padding:6px;background:#ffffffeb;border-radius:22px;box-shadow:0 8px 30px #2b2d4a26;z-index:8}
-#bar button{flex:1;margin:0;padding:8px 0;background:none;color:#7b7d9c;font-size:12px;display:grid;gap:2px;justify-items:center}#bar button b{font-size:18px}#bar .on{background:#ebe8f7;color:var(--a)}
-body:not(.game) #bar{display:none}
-body.game #t-fleet,body.game #t-market,body.game #t-liv,body.game #t-bank{padding-top:calc(env(safe-area-inset-top,0px) + 56px)!important;padding-bottom:150px!important}
-#dock{bottom:calc(env(safe-area-inset-bottom,0px) + 76px)!important;left:12px!important;right:12px!important;background:#ffffffeb!important;border-radius:18px;padding:5px!important}#dock button{color:var(--t)}#dock .on{background:#ebe8f7}
-#t-map .maplibregl-ctrl-bottom-left,#t-map .maplibregl-ctrl-bottom-right,#t-map>p{margin-bottom:72px}
-#route{position:fixed;inset:0;z-index:9;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 110px}
-#route[hidden]{display:none}#route .top{display:flex;align-items:center;gap:10px}#route .top button{width:42px;height:42px;padding:0;background:#fff;color:var(--t)}#route .top div{flex:1;display:grid}
-#route .card{margin-top:12px}#route .card button,#route .wide{width:100%;margin:8px 0 0;padding:13px}#route .row{display:flex;justify-content:space-between;gap:8px;align-items:center}#route .row button{width:auto;margin:0}
-#route .days button{width:auto;margin:0;padding:9px 0}#route h3{margin:20px 0 0}
-#route table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}#route td{border:1px solid #e4e1f2;padding:6px 2px;height:30px}#route td.fly{background:#dfe2fa}
-#route nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;gap:4px;padding:6px;background:#fffffff2;border-radius:22px;box-shadow:0 8px 30px #2b2d4a26}#route nav button{flex:1;margin:0;background:none;color:#7b7d9c}#route nav .on{background:#ebe8f7;color:var(--a)}
-</style>
-<style>
-:root:root:root{--a:#4c8dff;--b:#0a1322;--c:#171c25;--t:#eef2f8;--l:#ffffff14;color-scheme:dark}
-body,body.game,body.game #t-fleet,body.game #t-market,body.game #t-liv,body.game #t-bank,#route{background:linear-gradient(180deg,#04122b,#0f1c2e 55%,#141a22)!important;background-attachment:fixed!important;color:var(--t);font-family:system-ui,-apple-system,sans-serif}
-section,#ed .lg{background:none!important;border:0!important;box-shadow:none!important}
-#setup,details,.card,#fleet p{background:var(--c)!important;border:1px solid var(--l)!important;border-radius:14px!important;box-shadow:none!important;color:var(--t)}
-#fleet details p{border:0!important;background:none!important}
-button,.seg button{background:#232b38!important;color:var(--t)!important;border:1px solid var(--l)!important;border-radius:12px;box-shadow:none!important}
-#go,.seg button.on,.days .on,#route .card>button{background:var(--a)!important;color:#fff!important}
-input,select,#ed select,#ed button,#ed input[type=text],#ed code,#sheet select,.sched input,.sched select{background:#10161f!important;color:var(--t)!important;border:1px solid var(--l)!important}
-.makers button{background:none!important;border:0!important}.makers .on{color:var(--a)!important;border-bottom:2px solid var(--a)!important;border-radius:0}
-#sheet{background:#171c25f2!important;color:var(--t)!important;border:1px solid var(--l)!important}
-body.game #msg,#money:not(:empty){background:#171c25f2!important;color:var(--t)!important}#money{color:var(--t)!important}
-#bar,#dock,#route nav{background:#12161dfa!important;border:1px solid var(--l)!important;box-shadow:none!important}
-#bar button,#dock button,#route nav button{background:none!important;border:0!important;color:#7d8696!important}
-#bar .on,#dock .on,#route nav .on{background:#ffffff12!important;color:#fff!important}
-#route .top button{background:none!important;border:0!important}
-.fh .top{display:flex;align-items:center;gap:12px}.fh h2{font-size:26px;margin:0}.fin{width:52px;height:46px;clip-path:polygon(62% 0,100% 0,78% 100%,0 92%);display:grid;place-items:center}.fin img{width:55%}
-.hero img{width:100%;display:block}.swap{display:flex;align-items:center;justify-content:space-between}.swap button,.fh .back{background:none!important;border:0!important;font-size:20px}
-.info{display:flex;justify-content:space-around;padding:13px;margin:8px 0;background:var(--c);border-radius:14px}
-.fh .line,.fh .type{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 6px;padding:14px;text-align:left;background:var(--c)!important}
-.fh .type img{width:86px;margin:-6px 0 -6px -6px}.fh .type .n{margin-left:auto;white-space:nowrap}
-.fh em,.who em{font-style:normal;font-size:11px;background:#4f8a58;color:#fff;border-radius:5px;padding:2px 7px}
-.fhead{display:flex;align-items:center;gap:6px;margin:22px 0 10px}.fhead div{flex:1}.fhead h3{margin:0}.fhead small{opacity:.7}
-.who{display:flex;align-items:center;gap:10px}.who img{width:110px}
-.tl{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));column-gap:2px;margin-top:8px;text-align:center}.tl>b{font-size:11px;opacity:.6;padding-bottom:8px}
-.axis,.col{position:relative;height:720px}.axis i{position:absolute;right:3px;transform:translateY(-50%);font:10px system-ui;opacity:.55}
-.col{border-left:1px solid var(--l);background:repeating-linear-gradient(var(--l) 0 1px,transparent 1px 60px)}
-.leg,.gap{position:absolute;left:1px;right:1px;border-radius:7px;overflow:hidden}
-.leg{background:#3a4352;font:600 8px/1.2 system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:pre;text-align:center}.leg span{font-size:11px}
-.gap{border-radius:2px;background:repeating-linear-gradient(135deg,#ffffff30 0 2px,transparent 2px 6px)}
-#route .days button{aspect-ratio:1;background:none!important}#route .days .on{background:var(--a)!important}
-#p-own #menu{display:none}
-</style>
+
+
+<script>
+{const box=document.createElement("div");box.id="gclock";$("money").before(box);
+const show=()=>{if(!S?.al){box.textContent="";return}
+const hours=S.clock==null?((S.day||1)-1)*24:S.clock+Math.min(Date.now()-S.seen,6048e5)/36e5*7,d=Math.floor(hours/24),n=Math.floor(d/SEASON),mins=Math.floor(hours%24*60),two=x=>String(x).padStart(2,"0");
+box.innerHTML="";box.append(el("b",WEEK[d%7]+" "+two(Math.floor(mins/60))+":"+two(mins%60)),el("span",(n%2?"Winter":"Summer")+" · Year "+(Math.floor(n/2)+1)+" · Week "+(Math.floor(d%(SEASON*2)/7)+1)+" · Day "+(d+1)))};
+show();setInterval(show,1000)}
+</script>
