@@ -21,6 +21,8 @@ label{display:inline-flex;gap:8px;align-items:center}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.seg button{margin:0;padding:12px 6px}.seg button.on{background:var(--a)}.seg small{display:block;font-weight:400;color:inherit;opacity:.75}
 #go{width:100%;margin:8px 0 0;background:var(--a);padding:14px}#err:empty,#msg:empty{display:none}
 .wordimg{display:block;max-width:100%;max-height:64px;margin:auto}.fh h2 .wordimg{max-height:40px}.tailfin{height:52px;width:auto;border-radius:0}
+body.planeview #gclock,body.planeview #money{display:none}body.game.planeview #t-fleet{padding-top:calc(var(--top) + 8px)}
+.slotbars{display:flex;align-items:flex-end;gap:2px}.slotbars div{flex:1;display:grid;justify-items:center;min-width:0}.slotbars i{width:100%;background:var(--good);border-radius:3px}.slotbars .full i{background:var(--bad)}.slotbars span,.slotbars small{font-size:8px;height:12px}
 #res button{display:block;width:100%;text-align:left}
 #saved p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--raise);border-radius:14px;padding:10px}#saved button{background:var(--line)}
 /* game shell */
@@ -38,8 +40,8 @@ body.game #map{position:absolute;left:0;top:30vh;width:100%;border-radius:0}
 .maplibregl-map{position:relative;overflow:hidden}.maplibregl-canvas{position:absolute;top:0;left:0}
 #gl+p{font-size:8px!important;line-height:1.3;bottom:calc(var(--bot) + 82px)!important;max-width:calc(100% - 12px);opacity:.75}#gl+p small{font-size:8px;color:#333}#gl+p img{height:12px;vertical-align:middle}
 #t-map .maplibregl-ctrl-bottom-left,#t-map .maplibregl-ctrl-bottom-right{margin-bottom:104px}
-body.game #t-fleet,body.game #t-market,body.game #t-liv,body.game #t-bank,body.game #t-stats{position:fixed;inset:0;z-index:4;overflow:auto;background:var(--bg);margin:0;padding:calc(var(--top) + 96px) 14px calc(var(--bot) + 160px)}
-#t-fleet>*,#t-market>div,#t-liv>*,#t-bank>*,#t-stats>*,#route>*{max-width:640px;margin-left:auto;margin-right:auto}
+body.game #t-fleet,body.game #t-market,body.game #t-liv,body.game #t-bank,body.game #t-slots,body.game #t-stats{position:fixed;inset:0;z-index:4;overflow:auto;background:var(--bg);margin:0;padding:calc(var(--top) + 96px) 14px calc(var(--bot) + 160px)}
+#t-fleet>*,#t-market>div,#t-liv>*,#t-bank>*,#t-slots>*,#t-stats>*,#route>*{max-width:640px;margin-left:auto;margin-right:auto}
 /* bars */
 #bar,#dock,#route nav{position:fixed;left:12px;right:12px;max-width:460px;margin:auto;display:flex;gap:4px;padding:5px;background:rgba(23,26,33,.94);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 #bar,#route nav{bottom:calc(var(--bot) + 8px);z-index:7}#dock{bottom:calc(var(--bot) + 80px);z-index:5}body:not(.game) #bar{display:none}
@@ -128,6 +130,7 @@ details{display:block;padding:0;overflow:hidden}summary{display:flex;align-items
 <section id="t-map"><div style="position:relative"><div id="gl" hidden></div><p style="position:absolute;left:6px;bottom:4px;margin:0;z-index:2;background:#fffc;color:#000;border-radius:6px;padding:1px 6px"><a href="https://www.maptiler.com" target="_blank" rel="noopener"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo" height="16"></a> <small>Airports: OurAirports · Cities: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0) · Night: NASA · Planes: adsb.lol (ODbL), airplanes.live · © OpenStreetMap · © <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">MapTiler</a></small></p></div><canvas id="map" width="1440" height="720"></canvas></section>
 <section id="t-liv"><h2>Livery editor</h2><canvas id="cv" width="1800" height="500"></canvas><div id="ed"></div></section>
 <section id="t-stats" hidden><h2>Statistics</h2><div id="stats"></div></section>
+<section id="t-slots" hidden><h2>Slots</h2><div id="slotpage"></div></section>
 <section id="t-bank" hidden><h2>Bank</h2><div id="bank"></div></section>
 <section id="t-market" hidden><div id="p-shop"><h2>Aircraft market</h2><div id="shop"></div></div><div id="p-orders"><h2>Orders</h2><div id="orders"></div></div><nav id="dock"><button data-v="shop">🛒 Market</button><button data-v="orders">📦 Orders</button></nav></section>
 <section id="t-fleet"><div id="p-own"><button id="next" hidden></button><div id="fleet"></div></div></section><div id="sheet" hidden></div></div></main>
@@ -294,9 +297,9 @@ const flag=()=>S.al.flag||S.planes[0]?.type||BASE,flagArt=()=>flag()==BASE?shot(
 function tailCrop(src,c){c.width=c.height=1;const i=new Image;i.onload=()=>{const W=i.width,H=i.height,t=document.createElement("canvas");t.width=W;t.height=H;const x=t.getContext("2d");x.drawImage(i,0,0);const D=x.getImageData(0,0,W,H).data,on=(a,b)=>D[(b*W+a)*4+3]>128;let fus=0;while(fus<H-1&&!on(W*.75|0,fus))fus++;
 let x0=W,x1=0,y0=H;for(let y=0;y<fus*.97;y++)for(let a=W*.7|0;a<W;a++)if(on(a,y)){x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,y)}if(x1<=x0)return;c.width=x1-x0;c.height=fus-y0;c.getContext("2d").drawImage(t,x0,y0,c.width,c.height,0,0,c.width,c.height)};i.src=src}
 function flagPick(){const box=$("settings");if(!box)return;let l=$("flagpick");if(!l){l=el("label","Flagship aircraft","f");l.id="flagpick";l.append(el("select"));box.append(l)}const sel=l.querySelector("select");sel.innerHTML="";for(const t of new Set([...S.planes.map(p=>p.type||BASE),...Object.keys(TY)]))sel.add(new Option(t,t));sel.value=flag();sel.onchange=()=>{S.al.flag=sel.value;save();fleet()}}
-function fleet(){flagPick();orderList();if(!S?.al)return;const set_=$("settings");if(set_)set_.hidden=!!fleetView&&typeof fleetView=="object";const F=$("fleet"),base=shot();F.innerHTML="";const box=el("div","","fh"),add=(tag,t,c,to=box)=>{const e=el(tag,t,c);to.append(e);return e},btn=(t,fn,to=box,c="")=>{const b=add("button",t,c,to);b.onclick=fn;return b};F.append(box);
+function fleet(){document.body.classList.toggle("planeview",!!fleetView&&typeof fleetView=="object"&&!$("t-fleet").hidden);flagPick();orderList();if(!S?.al)return;const set_=$("settings");if(set_)set_.hidden=!!fleetView&&typeof fleetView=="object";const F=$("fleet"),base=shot();F.innerHTML="";const box=el("div","","fh"),add=(tag,t,c,to=box)=>{const e=el(tag,t,c);to.append(e);return e},btn=(t,fn,to=box,c="")=>{const b=add("button",t,c,to);b.onclick=fn;return b};F.append(box);
 const art=t=>painted(t)||base,go=t=>{tab(t);for(const x of $("bar").children)x.classList.toggle("on",x.dataset.tab==t)},show=v=>{fleetView=v;selecting=false;picked.clear();planeTab="schedule";fleet();$("t-fleet").scrollTo(0,0)},redo=()=>{save();head();fleet()};
-const header=(title,sub,back)=>{const h=add("div","","top");if(back)btn("‹",back,h,"back");tailCrop(flagArt(),add("canvas","","tailfin",h));const d=add("div","","",h);if(sub)add("small",sub,"",d);const t_=add("h2",title,"",d);if(S.liv.word&&title==S.liv.name){t_.textContent="";t_.append(cleanImg(S.liv.word,"wordimg"))}};
+const header=(title,sub,back)=>{const h=add("div","","top");if(back)btn("‹",back,h,"back");if(back&&fleetView&&typeof fleetView=="object")return;tailCrop(flagArt(),add("canvas","","tailfin",h));const d=add("div","","",h);if(sub)add("small",sub,"",d);const t_=add("h2",title,"",d);if(S.liv.word&&title==S.liv.name){t_.textContent="";t_.append(cleanImg(S.liv.word,"wordimg"))}};
 const info=(to,pairs)=>{const g=add("div","","facts",to);for(const [k,v] of pairs){const d=add("div","","",g);add("small",k,"",d);add("b",v,"",d)}};
 if(fleetView&&typeof fleetView=="object"){const p=fleetView;if(!S.planes.includes(p))return show(null);const t=typeOf(p),h=p.h||S.al.hub,km=p.r&&A[p.r]?dist(p.r,h):0,spec=T(p);
 header(code_(p)+" · "+(ICAO[t]||t),S.liv.name,()=>show(t));const hero=add("div","","card");add("img","","",hero).src=t==NEO?craftShot(NEO,{motor:p.motor,mask:p.mask}):art(t);btn("Change livery",()=>go("liv"),hero);info(hero,[["Aircraft",t],["Delivered",p.delivered?"Day "+p.delivered:"Before this update"]]);
@@ -645,7 +648,7 @@ seats+=2*n*days.length;week+=pr;rows.push([["b",(p.fn?p.fn.join(" / "):S.al.ia+"
 card(["b","Customer satisfaction: "+(all?Math.round(sat/all)+"/100":"no aircraft yet")],["p","Flight profit so far: "+money(Math.round(S.tp||0))],["p","Estimated weekly flight profit: "+money(Math.round(week))],["p","Seats offered a week: "+seats.toLocaleString("en-GB")],["small","Profit so far counts flights from this update on. Lease payments are not included."]);
 box.append(el("h3","Routes"));if(!rows.length)card(["p","No routes yet."]);rows.forEach(r=>card(...r));
 }
-function tab(t){closeSheet();scrollTo(0,0);document.body.classList.add("game");if(t=="bank")bank();if(t=="fleet"){fleetView=null;setTimeout(fleet)}if(t=="stats")statsDraw();for(const k of ["map","fleet","liv","market","bank","stats"])$("t-"+k).hidden=k!=t;if(t=="map"){map();if(ready)gl.resize()}if(t=="liv")draw();msg.textContent=""}
+function tab(t){closeSheet();document.body.classList.remove("planeview");scrollTo(0,0);document.body.classList.add("game");if(t=="bank")bank();if(t=="fleet"){fleetView=null;setTimeout(fleet)}if(t=="stats")statsDraw();if(t=="slots")slotsDraw();for(const k of ["map","fleet","liv","market","bank","stats","slots"])$("t-"+k).hidden=k!=t;if(t=="map"){map();if(ready)gl.resize()}if(t=="liv")draw();msg.textContent=""}
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 let mode="career";const setMode=m=>{mode=m;document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m==m));$("devbox").hidden=m!="dev"};document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>setMode(b.dataset.m));setMode("career");
 function fillCountries(){}
@@ -684,7 +687,7 @@ if(events.length||day!=shownDay){shownDay=day;head();save()}}
 setInterval(tick,1000);
 
 const routeBox=el("div");routeBox.id="route";routeBox.hidden=true;document.body.append(routeBox);
-const bar=el("nav");bar.id="bar";for(const [t,icon,label] of [["fleet","✈","Fleet"],["bank","◎","Bank"],["stats","▥","Stats"],["liv","✎","Livery"],["market","＋","Market"]]){const b=el("button");b.dataset.tab=t;b.append(el("b",icon),el("span",label));b.onclick=()=>{const on=!b.classList.contains("on");tab(on?t:"map");for(const x of bar.children)x.classList.toggle("on",on&&x==b)};bar.append(b)}document.body.append(bar);
+const bar=el("nav");bar.id="bar";for(const [t,icon,label] of [["fleet","✈","Fleet"],["bank","◎","Bank"],["stats","▥","Stats"],["slots","◷","Slots"],["liv","✎","Livery"],["market","＋","Market"]]){const b=el("button");b.dataset.tab=t;b.append(el("b",icon),el("span",label));b.onclick=()=>{const on=!b.classList.contains("on");tab(on?t:"map");for(const x of bar.children)x.classList.toggle("on",on&&x==b)};bar.append(b)}document.body.append(bar);
 const extras=el("div","","card");const linesBtn=el("button"),label=()=>linesBtn.textContent="Route lines on the map: "+(showLines?"on":"off");label();linesBtn.onclick=()=>{showLines=!showLines;try{localStorage.setItem("lines",showLines?"1":"0")}catch(e){}label();if(ready)update()};extras.id="settings";extras.append(el("b","Settings"),linesBtn,$("menu"));$("p-own").append(extras);$("menu").addEventListener("click",()=>{for(const x of bar.children)x.classList.remove("on")});
 let R;
 function routeOpen(k){const p=S.planes.find(p=>p.r==k);R={k,from:p?.h||S.al.hub,step:p?"flight":"over",tab:"schedule",plane:p,draft:{t:9},fn:null};routeBox.hidden=false;routeDraw()}
@@ -696,7 +699,7 @@ const top=add("div","","top");btn("‹",()=>{if(step=="numbers")go({step:"over"}
 if(step=="over"){card(["b",(a.c||a.n)+" "+from],["small",a.n],["p",km.toLocaleString("en-GB")+" km · "+dur(km)+" each way"],["b",(z.c||z.n)+" "+k],["small",z.n]);
 card(["b","Weekly demand"],["p",from+" → "+k+": "+dem*7+" seats"],["p",k+" → "+from+": "+dem*7+" seats"]);
 for(const p of on)btn((p.fn||[p.type]).join(" / ")+" ›",()=>go({step:"flight",plane:p,tab:"schedule"}));
-slotPanel([from,k],card,btn,routeDraw,on[0]);
+if(LEVEL3.has(from)||LEVEL3.has(k))btn("Get slots first",()=>openSlots(box,LEVEL3.has(from)?from:k));
 btn("✈ New flight",()=>go({step:"numbers",plane:null,fn:null,draft:{t:9}}));
 const hubs=[S.al.hub,...(S.hubs||[])];if(hubs.length>1){const s=add("select","","wide");for(const h of hubs.filter(h=>h!=k))s.add(new Option("Fly from "+h,h));s.value=from;s.onchange=()=>go({from:s.value})}
 if(!hubs.includes(k)){const cost=[0,25e4,75e4,2e6][z.s||3];btn("Open hub · "+money(cost),()=>{if(S.cash<cost){msg.textContent="Not enough cash to open a hub here.";return}S.cash-=cost;(S.hubs||=[]).push(k);save();head();fleet();map();routeDraw()})}}
@@ -704,8 +707,12 @@ else if(step=="numbers"){add("h3","Flight numbers");const c=card(),inputs=[[from
 btn("✓ Confirm",()=>go({step:"flight",tab:"schedule",fn:inputs.map((n,i)=>n.value.trim().toUpperCase()||fn[i])}))}
 else if(step=="pick"){add("h3","Select aircraft");card(["p","Range needed: "+km.toLocaleString("en-GB")+" km"]);
 const free=S.planes.map((p,n)=>({p,n})).filter(({p})=>!p.r&&(p.h||S.al.hub)==from&&T(p).rg>=km);
-for(const {p,n} of free.slice(0,40)){const c=card(["b",p.type||"Airbus A320neo"],["small",S.al.ia+"-"+(101+n)+" · "+T(p).seats+" seats · "+T(p).rg.toLocaleString("en-GB")+" km · at "+from]);btn("Select",()=>{Object.assign(p,{via:null,times:null,r:k,fn:fn.slice(),t:R.draft.t,f:fair(km),fb:fair(km),turn:0,days:null});p.turn=turnOf(p,km);p.days=daysOf(p,km);save();head();fleet();map();go({step:"flight",plane:p})},c)}
+for(const {p,n} of free.slice(0,40)){const c=card(["b",p.type||"Airbus A320neo"],["small",S.al.ia+"-"+(101+n)+" · "+T(p).seats+" seats · "+T(p).rg.toLocaleString("en-GB")+" km · at "+from]);btn("Select",()=>{if(LEVEL3.has(from)||LEVEL3.has(k)){go({step:"slottime",cand:p});return}Object.assign(p,{via:null,times:null,r:k,fn:fn.slice(),t:R.draft.t,f:fair(km),fb:fair(km),turn:0,days:null});p.turn=turnOf(p,km);p.days=daysOf(p,km);save();head();fleet();map();go({step:"flight",plane:p})},c)}
 if(!free.length){card(["p","No free aircraft at "+from+" can fly this route."]);btn("Go to Market",()=>{box.hidden=true;tab("market");for(const x of bar.children)x.classList.toggle("on",x.dataset.tab=="market")})}}
+else if(step=="slottime"){const p=R.cand,opts=slotOptions(p,from,k,km);add("h3","Choose a time from your slots");
+const assign=o=>{Object.assign(p,{via:null,times:null,r:k,fn:fn.slice(),t:o.t,f:fair(km),fb:fair(km),turn:o.turn,days:o.days});save();head();fleet();map();msg.textContent=fn[0]+" is scheduled "+o.days.length+" days a week.";go({step:"flight",tab:"schedule",plane:p})};
+for(const o of opts)btn(clock(o.t)+" · "+o.days.map(d=>WEEK[d]).join(" "),()=>assign(o),box,"wide");
+if(!opts.length){card(["p","None of your free slots fit this flight. You need departure and arrival slots at each controlled airport."]);btn("Get slots",()=>openSlots(box,LEVEL3.has(from)?from:k),box,"wide")}}
 else{const p=R.plane,air=airTime(km),turn=p?turnOf(p,km):0,out=p?p.t??9:0,when=h=>p?clock(h%24):"--:--",changed=()=>{save();head();routeDraw()};
 if(R.tab=="schedule"){card(["b",from+" ⇄ "+k+" · "+km.toLocaleString("en-GB")+" km"],["small","Demand "+dem*7+" seats a week each way"]);add("h3","Schedule");
 const c=card();for(const [name,x,y,dep] of [[fn[0],from,k,out],[fn[1],k,from,out+air+turn/60]]){const r=add("div","","row",c);add("b",name,"",r);add("span",x+" → "+y,"",r);add("span",when(dep)+" – "+when(dep+air),"",r);add("small",dur(km),"",r);if(x==from){if(!p){add("p","Turnaround at "+k+": assign an aircraft first","",c);continue}
@@ -759,14 +766,14 @@ function slotBank(){let B=S.slots2;
 if(!B){B=S.slots2={season:season(),held:{},flown:{},full:{},streak:{},perm:{},bought:{},leases:[],wait:[],next:[],week:0,note:""};
 const o=S.slotBank;if(o){const have={...o.held};for(const l of o.leases||[])have[l.code]=(have[l.code]||0)+l.n;for(const p of S.planes)if(p.r&&A[p.r])for(const [c,d,h] of moves(p))if(have[c]>0){have[c]--;const k=key(c,d,h);B.held[k]=(B.held[k]||0)+1;if(o.perm?.[c])B.perm[k]=1}delete S.slotBank}}
 if(B.season<season()){const gap=season()-B.season,held={},streak={},perm={};
-for(const k in B.held){const good=(B.flown[k]||0)>=.8*B.held[k]*26&&(B.missed?.[k]||0)<=Math.max(2,.1*(B.flown[k]||0)),n=(B.perm[k]||B.bought[k])&&(good||B.bought[k]&&gap==1&&good)?2:B.full[k]&&good&&gap==1?2:0;
-if(n>=2){held[k]=B.held[k];perm[k]=1;streak[k]=2}}
-Object.assign(B,{season:season(),held,streak,perm,flown:{},missed:{},full:{},wait:[]});for(const k in held)B.full[k]=1;
+for(const k in B.held){const wk=26-(B.since?.[k]||0),good=wk>=5&&(B.flown[k]||0)>=.8*B.held[k]*wk&&(B.missed?.[k]||0)<=Math.max(2,.1*(B.flown[k]||0));
+if(good&&gap==1){held[k]=B.held[k];perm[k]=1;streak[k]=2}}
+Object.assign(B,{season:season(),held,streak,perm,since:{},flown:{},missed:{},full:{},wait:[]});for(const k in held)B.full[k]=1;
 B.leases=B.leases.filter(l=>l.end>=B.season&&pay(l.rate));
 const asked=B.next;B.next=[];for(const k of asked)if(room(k)>0&&pay(price(k))){grant(k);B.full[k]=1}}
 const week=Math.floor((S.day-1)/7);if(week!=B.week){B.week=week;B.wait=B.wait.filter(k=>{const [c]=parts(k);if(luck(k+week)%(TIGHT.has(c)?20:7)||!pay(price(k)*weeksLeft()/26))return true;grant(k);B.note="Waitlist came through: "+slotName(k)+".";return false})}
 return B}
-function grant(k){const B=S.slots2;if(!B.held[k])B.full[k]=sday()<14;B.held[k]=(B.held[k]||0)+1}
+function grant(k){const B=S.slots2;(B.since||={})[k]??=Math.floor(sday()/7);if(!B.held[k])B.full[k]=sday()<14;B.held[k]=(B.held[k]||0)+1}
 const owned=k=>slotBank().held[k]||0,leased=k=>slotBank().leases.filter(l=>l.key==k).length,total=k=>owned(k)+leased(k);
 const allKeys=()=>[...new Set([...Object.keys(slotBank().held),...slotBank().leases.map(l=>l.key)])];
 const entrant=code=>allKeys().reduce((t,k)=>{const c=parts(k)[0];return c==code?t+total(k):t},0)<7;
@@ -785,7 +792,7 @@ const hasDay=(p,d)=>!curfew(p,d)&&(!needsSlots(p)||!!claims().ok.get(p)?.has(d))
 const hasSlots=p=>!p.r||!A[p.r]||daysOf(p,dist(p.r,p.h||S.al.hub)).every(d=>hasDay(p,d));
 // what one flying day still lacks if it departs "shift" hours later
 function lacking(p,d,shift){const q={...p,days:[d],times:{[d]:(timeOf(p,d)+shift+24)%24}},used=claims().used,mine=claims().ok.get(p)?.has(d)?dayKeys(p,d):[];
-return needKeys(q).filter(k=>total(k)-(used[k]||0)+(mine.includes(k)?1:0)<1)}
+const left={};return needKeys(q).filter(k=>{left[k]??=total(k)-(used[k]||0)+mine.filter(x=>x==k).length;return left[k]--<1})}
 function take(keys){const cost=keys.reduce((t,k)=>t+Math.round(price(k)*weeksLeft()/26),0);if(!pay(cost))return false;keys.forEach(grant);return true}
 // coordinator: allocate as asked, else counter-offer the nearest time that works, else waitlist
 function coordinate(p){return daysOf(p,dist(p.r,p.h||S.al.hub)).map(d=>{const want=lacking(p,d,0),shut=curfew(p,d);if(!want.length&&!shut)return{d};if(!shut&&want.every(k=>room(k)>0))return take(want)?{d,got:want.length}:{d,poor:1};
@@ -802,7 +809,9 @@ else if(r.full){say(day+": full, no alternative within 6 hours.",c);btn("Join wa
 if(left<=28&&need.length)btn("Request these for next season",()=>{B.next.push(...needKeys(p).filter(k=>!total(k)&&!B.next.includes(k)));B.note="Requests filed for next season.";done()},c)}
 const mine=card(["b","Your slots"]),keys=allKeys().sort();if(!keys.length)say("You don’t hold any slots yet.",mine);
 for(const k of keys){const d=el("details"),sum=el("summary"),l=B.leases.find(l=>l.key==k);sum.append(el("b",slotName(k)),el("span",(total(k)-(used[k]||0))+" of "+total(k)+" free"));d.append(sum);mine.append(d);const box=el("div","","plane");d.append(box);
-if(owned(k)){say((B.perm[k]?"Grandfathered":B.bought[k]?"Bought":"No grandfather rights yet")+" · flown "+Math.floor(B.flown[k]||0)+" of "+Math.ceil(.8*owned(k)*26)+" needed · "+(B.missed?.[k]||0)+" late",box);
+if(owned(k)){const wks=Math.floor(sday()/7)-(B.since?.[k]||0),got=B.flown[k]||0;if(!B.perm[k]){const pr=el("progress");pr.max=Math.max(1,.8*owned(k)*(26-(B.since?.[k]||0)));pr.value=got;box.append(pr);if(wks>0&&got<.8*owned(k)*wks)box.append(el("p","⚠ Below 80% use. Fly it or you lose it.","bad"))}
+const rt=el("select");rt.add(new Option("Move to another time…",""));for(let h=0;h<24;h++)rt.add(new Option(clock(h),h));box.append(rt);rt.onchange=()=>{const [c,d]=parts(k),n=key(c,d,+rt.value);if(n==k)return;if(room(n)<1){msg.textContent="Refused: "+slotName(n)+" is full. You keep your old time.";rt.value="";return}grant(n);if(!--B.held[k])delete B.held[k],delete B.perm[k],delete B.bought[k];msg.textContent="Moved to "+slotName(n)+".";done()};
+say((B.perm[k]?"Grandfathered":B.bought[k]?"Bought":"No grandfather rights yet")+" · flown "+Math.floor(B.flown[k]||0)+" of "+Math.ceil(.8*owned(k)*(26-(B.since?.[k]||0)))+" needed · "+(B.missed?.[k]||0)+" late",box);
 btn("Hand back"+(sday()<DUE?" for a refund":" (no refund)"),()=>{if(sday()<DUE&&!B.perm[k]&&!unlimited())S.cash+=Math.round(price(k)*weeksLeft()/26);if(!--B.held[k])delete B.held[k],delete B.perm[k],delete B.bought[k];done()},box);
 if(B.perm[k]||B.bought[k])btn("Sell for "+money(price(k)*6),()=>{if(!unlimited())S.cash+=price(k)*6;if(!--B.held[k])delete B.held[k],delete B.perm[k],delete B.bought[k];done()},box)}
 if(l){const more=l.end-season();say("Leased from "+l.owner+" at "+money(l.rate)+" a season, "+(more?more+" more after this.":"ends after this season."),box);
@@ -814,7 +823,35 @@ const e=el("details"),sum=el("summary");sum.append(el("b",slotName(k)),el("span"
 btn("Buy · "+money(buy),()=>{if(pay(buy)){grant(k);B.bought[k]=1;B.sold[id]=1;done()}},box);
 for(const len of[1,2,4]){const rate=Math.round(price(k)*1.5*TERMS[len]);btn("Lease "+len+" season(s) · "+money(rate)+" each",()=>{if(pay(Math.round(rate*weeksLeft()/26))){B.leases.push({key:k,owner,rate,end:season()+len-1});B.sold[id]=1;done()}},box)}
 for(const x of Object.keys(B.held).filter(x=>parts(x)[0]==code&&x!=k).slice(0,6)){const fee=Math.max(1000,price(k)-price(x));btn("Swap my "+slotName(x)+" · fee "+money(fee),()=>{if(!pay(fee))return;const keep=B.perm[x]||B.bought[x];if(!--B.held[x])delete B.held[x],delete B.perm[x],delete B.bought[x];grant(k);if(keep)B.bought[k]=1;B.sold[id]=1;done()},box)}}}}
-function slotCard(p,box,card,btn){slotPanel(ends(p),card,btn,routeDraw,p)}
+const openSlots=(box,code)=>{SL.code=code||SL.code;box.hidden=true;tab("slots");for(const x of $("bar").children)x.classList.toggle("on",x.dataset.tab=="slots")};
+function status(p){const km=dist(p.r,p.h||S.al.hub),days=daysOf(p,km),why=[];let ok=0;for(const d of days){if(hasDay(p,d)){ok++;continue}const c=curfew(p,d);why.push(WEEK[d]+": "+(c?"night curfew at "+c:"no slot "+[...new Set(lacking(p,d,0).map(slotName))].join(", ")))}
+return{head:(ok==days.length?"✅ Scheduled":ok?"⚠ Partly scheduled":"❌ Not flying")+" · "+ok+" of "+days.length+" days",why}}
+function slotCard(p,box,card,btn){const st=status(p),c=card(["b",st.head]);for(const w of st.why)c.append(el("p",w,"bad"));if(needsSlots(p))btn("Open slot page",()=>openSlots(box,ends(p)[0]),c)}
+// departure times that your free slots can fly, for one aircraft on one route
+function slotOptions(p,from,k,km){const used=claims().used,turn=turnOf(p,km,{turn:0}),out=[];for(let h=0;h<24;h++){let best=null;for(const m of [0,.25,.5,.75]){const t=h+m,q={...p,r:k,h:from,t,turn,times:null},gap=gapDays(q,km),days=[];
+for(let d=0;d<7;d++){if(curfew(q,d,t))continue;const left={};if(needKeys({...q,days:[d]}).every(x=>{left[x]??=total(x)-(used[x]||0);return left[x]-->0})&&daysFit([...days,d],gap))days.push(d)}
+if(days.length>(best?.days.length||0))best={t,days,turn}}if(best)out.push(best)}return out}
+let SL={code:"",day:0,rows:[],res:[],to:"",dep:9,days:[0,1,2,3,4,5,6]};
+function slotsDraw(){const box=$("slotpage");box.innerHTML="";slotBank();const codes=Object.keys(A).filter(c=>LEVEL3.has(c)).sort();if(!codes.includes(SL.code))SL.code=codes.includes(S.al.hub)?S.al.hub:codes[0];const code=SL.code;
+const add=(tag,t,c,to=box)=>{const e=el(tag,t,c);to.append(e);return e},card=(...l)=>{const c=add("div","","card");for(const [g,t] of l)add(g,t,"",c);return c},btn=(t,fn,to=box,c="")=>{const b=add("button",t,c,to);b.onclick=fn;return b};
+const pick=(to,label,opts,now,set)=>{const l=add("label",label,"f",to),e=add("select","","",l);for(const [v,t] of opts)e.add(new Option(t,v));e.value=now;e.onchange=()=>{set(e.value);slotsDraw()};return e};
+const hours=[...Array(24).keys()].map(h=>[h,clock(h)]);
+const top=card();pick(top,"Slot-controlled airport",codes.map(c=>[c,c+" · "+(A[c].c||A[c].n)]),code,v=>{SL.code=v;SL.rows=[];SL.res=[]});add("small",(TIGHT.has(code)?"Very congested. ":"")+(entrant(code)?"You are a new entrant here (under 7 slots), so your chances are better.":"You are an established carrier here."),"",top);
+pick(top,"Chart day",WEEK.map((d,i)=>[i,d]),SL.day,v=>SL.day=+v);const bars=add("div","","slotbars",top);for(let h=0;h<24;h++){const k=key(code,SL.day,h),r=Math.max(0,room(k)),col=add("div","",r?"":"full",bars);add("i","","",col).style.height=(8+Math.min(r,8)*6)+"px";add("span",total(k)?"●"+total(k):"","",col);add("small",h%3?"":h,"",col)}
+add("small","Taller bars have more free slots. Red is full. ● shows yours.","",top);
+const f=card(["b","New request"]),days=add("div","","days",f);WEEK.forEach((d,i)=>btn(d,()=>{SL.days=SL.days.includes(i)?SL.days.filter(x=>x!=i):[...SL.days,i].sort();slotsDraw()},days,SL.days.includes(i)?"on":""));
+pick(f,"Number of movements a day",[...Array(13).keys()].map(n=>[n,n]),SL.rows.length,v=>{while(SL.rows.length<+v)SL.rows.push({code,h:9+SL.rows.length%14,type:SL.rows.length%2?"Arrival":"Departure"});SL.rows.length=+v});
+SL.rows.forEach((r,i)=>{const row=add("div","","row",f);pick(row,(i+1)+". "+r.code,[["Departure","Departure"],["Arrival","Arrival"]],r.type,v=>r.type=v);pick(row,"Time",hours,r.h,v=>r.h=+v)});
+const q=card(["b","Or fill in a round trip"],["small","Adds the movements at both airports for you."]),to=add("input","","",q);to.placeholder="Destination code";to.maxLength=3;to.value=SL.to;to.oninput=()=>SL.to=to.value.trim().toUpperCase();pick(q,"Departure from "+code,hours,SL.dep,v=>SL.dep=+v);
+btn("Fill in movements",()=>{const k=SL.to;if(!A[k]||k==code){msg.textContent="Enter a valid destination code.";return}const air=airTime(dist(k,code));for(const [c,at,type] of [[code,SL.dep,"Departure"],[k,SL.dep+air,"Arrival"],[k,SL.dep+air+1,"Departure"],[code,SL.dep+2*air+1,"Arrival"]])if(LEVEL3.has(c))SL.rows.push({code:c,h:Math.floor(at)%24,off:Math.floor(at/24),type});slotsDraw()},q);
+const wanted=()=>SL.rows.flatMap(r=>SL.days.map(d=>key(r.code,(d+(r.off||0))%7,r.h))),fee=k=>Math.round(price(k)*weeksLeft()/26);
+if(SL.rows.length&&SL.days.length){card(["p",wanted().length+" slots a week · up to "+money(wanted().reduce((t,k)=>t+fee(k),0))+" if all granted"]);
+btn("Submit request",()=>{SL.res=wanted().map(k=>{if(room(k)>0)return take([k])?{k,st:"Granted"}:{k,st:"Not enough cash"};const [c,d,h]=parts(k);for(const x of [1,-1,2,-2,3,-3]){const n=key(c,d,(h+x+24)%24);if(room(n)>0)return{k,n,st:"Full. Offered "+clock((h+x+24)%24)}}return{k,st:"Refused",wait:1}});SL.rows=[];save();head();slotsDraw()},box,"wide");
+if(SEASON-sday()<=28)btn("File for next season instead",()=>{slotBank().next.push(...wanted());SL.rows=[];msg.textContent="Filed. Answered when the season starts.";save();slotsDraw()},box,"wide")}
+if(SL.res.length){const c=card(["b","Results"]);SL.res.forEach(r=>{add("p",slotName(r.k)+": "+r.st,r.st=="Granted"?"good":"",c);const drop=()=>{SL.res=SL.res.filter(x=>x!=r);save();head();slotsDraw()};
+if(r.n){btn("Accept",()=>{if(room(r.n)>0&&take([r.n])){r.st="Granted";r.k=r.n;r.n=null;save();head();slotsDraw()}},c);btn("Decline",drop,c)}if(r.wait)btn("Join waitlist",()=>{slotBank().wait.push(r.k);drop()},c)})}
+const flights=S.planes.filter(p=>p.r&&A[p.r]&&needsSlots(p));if(flights.length){const c=card(["b","Your flights at slot airports"]);for(const p of flights){const st=status(p);add("p",(p.fn?.[0]||p.r)+" to "+p.r+": "+st.head,"",c);for(const w of st.why)add("small",w,"bad",c)}}
+slotPanel([code],card,btn,slotsDraw);for(const c of [...box.children])if(c.firstChild?.textContent==code+" slot market"){const d=el("details");d.append(el("summary","Slot trading: buy, lease or swap"));c.replaceWith(d);d.append(c)}}
 // expected load factor for one day, both directions
 const weekStart=()=>Math.floor((S.day-1)/7)*7;
 // load factor 0-100 for one flight on one game day: demand, fare, departure time, satisfaction and daily luck
