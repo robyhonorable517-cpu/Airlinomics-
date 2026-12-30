@@ -20,6 +20,7 @@ label{display:inline-flex;gap:8px;align-items:center}
 .row{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.seg button{margin:0;padding:12px 6px}.seg button.on{background:var(--a)}.seg small{display:block;font-weight:400;color:inherit;opacity:.75}
 #go{width:100%;margin:8px 0 0;background:var(--a);padding:14px}#err:empty,#msg:empty{display:none}
+.wordimg{display:block;max-width:100%;max-height:64px;margin:auto}.fh h2 .wordimg{max-height:40px}.tailfin{height:52px;width:auto;border-radius:0}
 #res button{display:block;width:100%;text-align:left}
 #saved p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--raise);border-radius:14px;padding:10px}#saved button{background:var(--line)}
 /* game shell */
@@ -161,7 +162,7 @@ function painted(t){if(t==NEO&&S?.liv)return paintCache[t]||(paintCache[t]=craft
 function draw(opts){paintCache={};const cv=$("cv");if(!layered(cur)){g.setTransform(1,0,0,1,0,0);paint(cur,cv);return}if(cv.width!=1800||cv.height!=500){cv.width=1800;cv.height=500}const v=lv(cur),p=(opts?.motor||v.motor)=="pw",lg=v.logo?pic(v.logo):null,mask=cur==NEO&&(opts?.mask??v.mask);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,1800,500);g.translate(-100,-100);
 put(11);put(2,tint(2,v.tail,(x,a,b)=>{if(lg&&lg.complete&&lg.width){const k=Math.min(130/lg.width,130/lg.height),w=lg.width*k,h=lg.height*k;x.drawImage(lg,1735-a-w/2,240-b-h/2,w,h)}stick("tail")(x,a,b)}));put(4);put(5);
 put(6,tint(6,v.body,(x,a,b)=>{x.fillStyle=v.belly;x.fillRect(0,488-b,2000,80);x.fillStyle=v.stripe;x.fillRect(0,474-b,2000,14);stick("body")(x,a,b)}));if(mask){const i=pic(MASK.src);if(i.complete&&i.width)g.drawImage(i,MASK.x,MASK.y)}put(9);put(7);put(8);put(10);put(1);
-g.fillStyle=v.text;g.font="bold 40px system-ui";g.fillText(S.liv.name,420,406,800);
+if(S.liv.word){const i=pic(S.liv.word);if(i.complete&&i.width){const k=Math.min(56/i.height,800/i.width);g.drawImage(i,420,416-i.height*k,i.width*k,i.height*k)}}else{g.fillStyle=v.text;g.font="bold 40px system-ui";g.fillText(S.liv.name,420,406,800)}
 put(p?18:13);put(12,tint(12,v.tip,stick("tip")));put(p?19:14,tint(p?19:14,v.eng,stick("eng")));put(p?20:15);put(p?21:16);put(p?22:17)}
 function setLogo(){logo=null;if(!S.liv.logo)return draw();const i=new Image;i.onload=()=>{logo=i;draw()};i.src=S.liv.logo;if(cur!=BASE)draw()}
 function editor(){const v=lv(),ed=$("ed");ed.innerHTML="";const add=(t,el)=>{const l=document.createElement("label");l.append(t,el);ed.append(l);return el};
@@ -170,6 +171,8 @@ const inp=(t,k,type)=>{const e=add(t,document.createElement("input"));e.type=typ
 if(cur==NEO){const s=add("Raccoon mask",document.createElement("select"));s.add(new Option("On","1"));s.add(new Option("Off",""));s.value=v.mask?"1":"";s.onchange=()=>{v.mask=!!s.value;draw();save()}}
 if(layered(cur)){const s=add("Engine type",document.createElement("select"));s.add(new Option("CFM LEAP","leap"));s.add(new Option("PW1000G","pw"));s.value=v.motor;s.onchange=()=>{v.motor=s.value;draw();save()}}
 if(cur=="Airbus A318"){const s=add("Engine type",document.createElement("select"));s.add(new Option("CFM56","cfm"));s.add(new Option("PW6000","pw"));s.value=S.liv.m318||"cfm";s.onchange=()=>{S.liv.m318=s.value;draw();save()}}
+{const w=add("Name decal (replaces text)",document.createElement("input"));w.type="file";w.accept="image/*";w.onchange=()=>{if(!w.files[0])return;const i=new Image;i.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,600/i.width,160/i.height);c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);S.liv.word=c.toDataURL();save();pic(S.liv.word);setTimeout(()=>{draw();head()},300)};i.src=URL.createObjectURL(w.files[0])};
+const r=document.createElement("button");r.textContent="Use text instead";r.onclick=()=>{S.liv.word="";w.value="";save();draw();head()};ed.append(r)}
 const f=add("Tail logo",document.createElement("input"));f.type="file";f.accept="image/*";f.onchange=()=>{if(!f.files[0])return;const u=URL.createObjectURL(f.files[0]),i=new Image;i.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,200/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);v.logo=c.toDataURL();save();setLogo()};i.src=u};
 const b=document.createElement("button");b.textContent="Remove logo";b.onclick=()=>{v.logo="";f.value="";save();setLogo();draw()};ed.append(b);decalUI(ed);pretty(ed)}
 const pics={};let sel=0;
@@ -242,7 +245,8 @@ const SCP=[0,6,8,10,11,12,7,2,4,8,10,7,2],WFP=[0,14,7,8,6,13,10,5,3,6];
 function satOf(c){c=c||{Y:1};let n=0,t=0;for(const [k] of CAB){const q=c[k]||0;if(!q)continue;const x=seatIx(c,k),m=SEATS[k];n+=q;
 t+=q*(Math.max(-6,Math.min(28,12*Math.log2(m[x][4]/m[DEF[k]][4])))+2*(pitchOf(c,k)-m[x][1])+SCP[c.sc?.[k]||0]+(c.pw?.[k]?4:0))}
 return Math.round(Math.max(0,Math.min(100,42+t/(n||1)+WFP[c.wifi||0])))}
-const loadX=p=>Math.max(.75,Math.min(1.35,1+(satOf(p.cfg)-50)/150));
+const satP=p=>Math.min(100,satOf(p.cfg)+((p.type||"Airbus A320neo")==(S.al.flag||S.planes[0]?.type||"Airbus A320neo")?10:0));
+const loadX=p=>Math.max(.75,Math.min(1.35,1+(satP(p)-50)/150));
 // what it costs to change from the old cabin to the new one
 function fitCost(n,old){let t=c_=>0,sum=0;for(const [k] of CAB){const num=n[k]||0,added=Math.max(0,num-(old[k]||0)),changed=x=>x?num:added;
 sum+=changed(seatIx(n,k)!=seatIx(old,k))*seatOf(n,k)[4]+changed((n.sc?.[k]||0)!=(old.sc?.[k]||0))*SCREENS[n.sc?.[k]||0][1]+changed(!!n.pw?.[k]!=!!old.pw?.[k])*(n.pw?.[k]?350:0)+(pitchOf(n,k)!=pitchOf(old,k)?num*150:0)}
@@ -278,9 +282,13 @@ const weekHours=p=>p.r&&A[p.r]?daysOf(p,dist(p.r,p.h||S.al.hub)).length*2*(airTi
 const opsText=p=>Math.min(100,Math.round(weekHours(p)/1.68))+"% ("+Math.round(weekHours(p))+"h / week)";
 const worth=p=>p.own?Math.round(p.paid?p.paid*.7:TY[typeOf(p)][2]*8*.6):0;
 function removePlane(p){if(!unlimited())S.cash+=worth(p)-exitFee(p);S.planes.splice(S.planes.indexOf(p),1);picked.delete(p)}
-function fleet(){orderList();if(!S?.al)return;const set_=$("settings");if(set_)set_.hidden=!!fleetView&&typeof fleetView=="object";const F=$("fleet"),base=shot();F.innerHTML="";const box=el("div","","fh"),add=(tag,t,c,to=box)=>{const e=el(tag,t,c);to.append(e);return e},btn=(t,fn,to=box,c="")=>{const b=add("button",t,c,to);b.onclick=fn;return b};F.append(box);
+const flag=()=>S.al.flag||S.planes[0]?.type||BASE,flagArt=()=>flag()==BASE?shot():painted(flag())||shot();
+function tailCrop(src,c){c.width=c.height=1;const i=new Image;i.onload=()=>{const W=i.width,H=i.height,t=document.createElement("canvas");t.width=W;t.height=H;const x=t.getContext("2d");x.drawImage(i,0,0);const D=x.getImageData(0,0,W,H).data,on=(a,b)=>D[(b*W+a)*4+3]>128;let fus=0;while(fus<H-1&&!on(W*.75|0,fus))fus++;
+let x0=W,x1=0,y0=H;for(let y=0;y<fus*.97;y++)for(let a=W*.7|0;a<W;a++)if(on(a,y)){x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,y)}if(x1<=x0)return;c.width=x1-x0;c.height=fus-y0;c.getContext("2d").drawImage(t,x0,y0,c.width,c.height,0,0,c.width,c.height)};i.src=src}
+function flagPick(){const box=$("settings");if(!box)return;let l=$("flagpick");if(!l){l=el("label","Flagship aircraft","f");l.id="flagpick";l.append(el("select"));box.append(l)}const sel=l.querySelector("select");sel.innerHTML="";for(const t of new Set([...S.planes.map(p=>p.type||BASE),...Object.keys(TY)]))sel.add(new Option(t,t));sel.value=flag();sel.onchange=()=>{S.al.flag=sel.value;save();fleet()}}
+function fleet(){flagPick();orderList();if(!S?.al)return;const set_=$("settings");if(set_)set_.hidden=!!fleetView&&typeof fleetView=="object";const F=$("fleet"),base=shot();F.innerHTML="";const box=el("div","","fh"),add=(tag,t,c,to=box)=>{const e=el(tag,t,c);to.append(e);return e},btn=(t,fn,to=box,c="")=>{const b=add("button",t,c,to);b.onclick=fn;return b};F.append(box);
 const art=t=>painted(t)||base,go=t=>{tab(t);for(const x of $("bar").children)x.classList.toggle("on",x.dataset.tab==t)},show=v=>{fleetView=v;selecting=false;picked.clear();planeTab="schedule";fleet();$("t-fleet").scrollTo(0,0)},redo=()=>{save();head();fleet()};
-const header=(title,sub,back)=>{const h=add("div","","top");if(back)btn("‹",back,h,"back");const fin=add("span","","fin",h);fin.style.background=S.liv.tail;if(S.liv.logo)fin.append(img(S.liv.logo));const d=add("div","","",h);if(sub)add("small",sub,"",d);add("h2",title,"",d)};
+const header=(title,sub,back)=>{const h=add("div","","top");if(back)btn("‹",back,h,"back");tailCrop(flagArt(),add("canvas","","tailfin",h));const d=add("div","","",h);if(sub)add("small",sub,"",d);const t_=add("h2",title,"",d);if(S.liv.word&&title==S.liv.name){t_.textContent="";t_.append(img(S.liv.word,"wordimg"))}};
 const info=(to,pairs)=>{const g=add("div","","facts",to);for(const [k,v] of pairs){const d=add("div","","",g);add("small",k,"",d);add("b",v,"",d)}};
 if(fleetView&&typeof fleetView=="object"){const p=fleetView;if(!S.planes.includes(p))return show(null);const t=typeOf(p),h=p.h||S.al.hub,km=p.r&&A[p.r]?dist(p.r,h):0,spec=T(p);
 header(code_(p)+" · "+(ICAO[t]||t),S.liv.name,()=>show(t));const hero=add("div","","card");add("img","","",hero).src=t==NEO?craftShot(NEO,{motor:p.motor,mask:p.mask}):art(t);btn("Change livery",()=>go("liv"),hero);info(hero,[["Aircraft",t],["Delivered",p.delivered?"Day "+p.delivered:"Before this update"]]);
@@ -299,7 +307,7 @@ btn((p.own?"Sell for "+money(worth(p)):"Return to lessor"+(exitFee(p)?" · "+mon
 return}
 const types=[...new Set(S.planes.map(typeOf))].sort((a,b)=>sortByCount?S.planes.filter(p=>typeOf(p)==b).length-S.planes.filter(p=>typeOf(p)==a).length:a.localeCompare(b));
 if(!fleetView){header(S.liv.name);add("img","","hero").src=art(types[(hero%types.length+types.length)%types.length]||NEO);if(types.length>1){const sw=add("div","","swap");btn("‹",()=>{hero--;fleet()},sw);add("b",types[(hero%types.length+types.length)%types.length],"",sw);btn("›",()=>{hero++;fleet()},sw)}
-const banner=add("div","","card banner");const name=add("div",S.liv.name,"word",banner);name.style.color=S.liv.text;btn("✎",()=>go("liv"),banner,"pen");info(banner,[["Code",S.al.ia],["Hub",S.al.hub]]);btn("My airlines ›",()=>$("menu")?.click(),box,"line");
+const banner=add("div","","card banner");const name=add("div",S.liv.name,"word",banner);name.style.color=S.liv.text;if(S.liv.word){name.textContent="";name.append(img(S.liv.word,"wordimg"))}btn("✎",()=>go("liv"),banner,"pen");info(banner,[["Code",S.al.ia],["Hub",S.al.hub]]);btn("My airlines ›",()=>$("menu")?.click(),box,"line");
 const h=add("div","","fhead"),d=add("div","","",h);add("h3",S.liv.name+" fleet","",d);add("small",S.planes.length+" aircraft","",d);btn("Market",()=>go("market"),h);btn("⚙ Settings",()=>$("settings")?.scrollIntoView({behavior:"smooth"}),h);
 btn(sortByCount?"Sorted by number ⇅":"Sorted by name ⇅",()=>{sortByCount=!sortByCount;fleet()},box,"line");
 for(const k of ["All",...types]){const r=btn("",()=>show(k),box,"type");if(k!="All")add("img","","",r).src=art(k);add("b",k=="All"?"All aircraft":k,"",r);if(ICAO[k])add("em",ICAO[k],"",r);add("span",S.planes.filter(p=>k=="All"||typeOf(p)==k).length+"  ›","n",r)}return}
@@ -452,7 +460,7 @@ function legProfit(pax,seats,fare,km){const cost=(km*18+1500)*(.1+.9*seats/180)/
 function rollLoad(dem,seats,hour,fare,best,day){const want=dem*HOURS[Math.floor(hour)%24],target=(25+45*dem/(dem+80)+25*want/(want+seats))*Math.min(1.15,Math.pow(best/fare,1.3))*(.3+.7*HOURS[Math.floor(hour)%24]);
 return Math.round(Math.max(0,Math.min(100,target*(DOW[day]||1)+(Math.random()+Math.random()+Math.random()-1.5)*22)))}
 $("next").onclick=()=>{let total=0;const left={};S.planes.forEach(p=>{const t=T(p),km=p.r?dist(p.r,p.h):0;let profit=p.own?0:-t.day,log=[];if(km&&daysOf(p,km).includes(weekday())){const dem=demand(p.r,p.h),out=p.t??15,back=(out+airTime(km)+turnOf(p,km)/60)%24;
-for(const [way,hour] of [["o",out],["b",back]]){const key=(p.h||S.al.hub)+p.r+way;left[key]??=Math.round(dem*1.3);const roll=Math.min(100,rollLoad(dem,t.seats,hour,p.f,fair(km))*loadX(p)),pax=Math.min(Math.round(t.seats*roll/100),left[key]);left[key]-=pax;profit+=pax*p.f-(km*18+1500)*(.1+.9*t.seats/180)/2;
+for(const [way,hour] of [["o",out],["b",back]]){const key=(p.h||S.al.hub)+p.r+way;left[key]??=Math.round(dem*1.3);const roll=lf(p,S.day-1,way=="b"),pax=Math.min(Math.round(t.seats*roll/100),left[key]);left[key]-=pax;profit+=pax*p.f-(km*18+1500)*(.1+.9*t.seats/180)/2;
 log.push((way=="o"?"Out ":"Back ")+clock(hour)+": "+Math.round(pax/t.seats*100)+"% full ("+pax+"/"+t.seats+")")}}total+=profit;p.last=WEEK[weekday()]+": "+(log.length?log.join(" · "):"no flight")+" · "+money(profit)});S.cash+=total;S.day++;const arrived=deliver();orderList();msg.textContent=arrived.slice(3)+(arrived?" · ":"")+"Day’s result: "+money(total)+(S.cash<0?" — you’re in debt!":"");save();head();fleet()};
 $("menu").onclick=()=>{save();S=structuredClone(S0);menu()};
 function menu(){closeSheet();document.body.classList.remove("game");$("setup").hidden=false;$("game").hidden=true;$("err").textContent="";for(const k of ["nm","ic","ia","cs","q","hub"])$(k).value="";$("res").innerHTML="";setMode("career");
@@ -623,7 +631,7 @@ for(const z of [1,2,3,4])gl.on("click","d"+z,e=>{const p=e.features[0].propertie
 $("t-fleet").prepend($("hd"),$("stat"));
 function statsDraw(){const box=$("stats");box.innerHTML="";const card=(...l)=>{const c=el("div","","card");for(const [g,t] of l)c.append(el(g,t));box.append(c);return c};
 let seats=0,week=0,sat=0,all=0;const rows=[];
-S.planes.forEach((p,i)=>{const n=T(p).seats,q=satOf(p.cfg);sat+=q*n;all+=n;if(!p.r)return;const h=p.h||S.al.hub,km=dist(p.r,h),days=daysOf(p,km).filter(d=>hasDay(p,d));let pr=0,load=0;
+S.planes.forEach((p,i)=>{const n=T(p).seats,q=satP(p);sat+=q*n;all+=n;if(!p.r)return;const h=p.h||S.al.hub,km=dist(p.r,h),days=daysOf(p,km).filter(d=>hasDay(p,d));let pr=0,load=0;
 for(const d of days){const l=dayLoad(p,d,km);load+=l;for(const f of [p.f,p.fb||p.f])pr+=legProfit(n*l/100,n,f*T(p).mult,km)-wifiOf(p.cfg)[2]-(p.own?0:reserve(typeOf(p))*airTime(km))}
 seats+=2*n*days.length;week+=pr;rows.push([["b",(p.fn?p.fn.join(" / "):S.al.ia+"-"+(101+i))+" · "+h+" ⇄ "+p.r],["small",days.length+" round trips a week · "+2*n*days.length+" seats a week · "+(p.type||"Airbus A320neo")],["small","Satisfaction "+q+"/100 · "+(days.length?Math.round(load/days.length):0)+"% full · "+money(Math.round(pr))+" a week"]])});
 card(["b","Customer satisfaction: "+(all?Math.round(sat/all)+"/100":"no aircraft yet")],["p","Flight profit so far: "+money(Math.round(S.tp||0))],["p","Estimated weekly flight profit: "+money(Math.round(week))],["p","Seats offered a week: "+seats.toLocaleString("en-GB")],["small","Profit so far counts flights from this update on. Lease payments are not included."]);
@@ -653,7 +661,7 @@ Promise.all(Object.keys(L).map(k=>new Promise(r=>{const i=new Image;i.onload=r;i
 shop("Airbus");for(const b of document.querySelectorAll("#dock button"))b.onclick=()=>view(b.dataset.v);view("shop");
 
 function runLeg(p,day,back){if(!hasDay(p,day%7)){p.last=WEEK[day%7]+" cancelled: "+(curfew(p,day%7)?curfew(p,day%7)+" night curfew":"no slot");return}const t=T(p),h=p.h||S.al.hub,km=dist(p.r,h),out=timeOf(p,day),turnAt=out+airTime(km)+turnOf(p,km)/60,hour=back?turnAt%24:out,dem=demand(p.r,h),key=day+h+p.r+(back?"b":"o"),pool=S.pool||={};
-pool[key]??=Math.round(dem*1.3);const pax=Math.min(Math.round(t.seats*Math.min(100,rollLoad(dem,t.seats,hour,back&&p.fb||p.f,fair(km),day%7)*loadX(p))/100),pool[key]);pool[key]-=pax;
+pool[key]??=Math.round(dem*1.3);const pax=Math.min(Math.round(t.seats*lf(p,day,back)/100),pool[key]);pool[key]-=pax;
 // a short turnaround leaves no slack, so the return leg is more often an hour or more late
 const late=Math.random()<(back?Math.max(.03,.12-(turnOf(p,km)-minTurn(p,km))*.0015):.04);const profit=legProfit(pax,t.seats,(back&&p.fb||p.f)*t.mult,km)-(p.own?0:reserve(typeOf(p))*airTime(km))-wifiOf(p.cfg)[2];S.cash+=profit;S.tp=(S.tp||0)+profit;
 for(const [c,at] of back?[[p.r,turnAt],[h,turnAt+airTime(km)]]:[[h,out],[p.r,out+airTime(km)]])if(LEVEL3.has(c)){const x=(day%7*24+at)%168,sk=key(c,Math.floor(x/24),Math.floor(x%24)),B=slotBank();B.flown[sk]=(B.flown[sk]||0)+1;if(late)(B.missed||={})[sk]=(B.missed[sk]||0)+1}
@@ -697,7 +705,9 @@ const all=on.length?on:[p],min=Math.max(...all.map(q=>minTurn(q,km))),l=add("lab
 for(let m=min;m<=min+240;m+=m<min+60?5:15)sel.add(new Option(m+" min"+(m==min?" (minimum)":""),m));if(![...sel.options].some(o=>+o.value==turn))sel.add(new Option(turn+" min",turn));sel.value=turn;
 sel.onchange=()=>{const v=+sel.value,bad=all.find(q=>!daysFit(daysOf(q,km),gapDays(q,km,{turn:v})));if(bad){sel.value=turn;msg.textContent="That turnaround is too long for the days this flight runs.";return}
 for(const q of all){q.days=daysOf(q,km);q.turn=v}changed()}}}
-if(p){if(on.length>1||p.times)btn("Edit days, times and aircraft",()=>go({tab:"aircraft"}),c);else c.append(editor2(p,km,changed));const bar_=add("div","","row");add("h3","Aircraft schedule","",bar_);btn("＋ Add aircraft",()=>{R.adding=!R.adding;routeDraw()},bar_,"");
+if(p){if(on.length>1||p.times)btn("Edit days, times and aircraft",()=>go({tab:"aircraft"}),c);else c.append(editor2(p,km,changed));add("h3","Load factors this week");const lc=card(["small","0% is empty, 100% is full. Changes with departure time and from day to day."]);
+for(const q of on.length?on:[p])for(const d of daysOf(q,km))add("p",WEEK[d]+" · "+S.al.ia+"-"+(101+S.planes.indexOf(q))+" · "+(hasDay(q,d)?fn[0]+" "+lf(q,weekStart()+d,false)+"% · "+fn[1]+" "+lf(q,weekStart()+d,true)+"%":"cancelled"),"",lc);
+const bar_=add("div","","row");add("h3","Aircraft schedule","",bar_);btn("＋ Add aircraft",()=>{R.adding=!R.adding;routeDraw()},bar_,"");
 if(R.adding){const free=S.planes.filter(q=>!q.r&&(q.h||S.al.hub)==from&&T(q).rg>=km);if(!free.length)card(["p","No free aircraft at "+from+" with enough range. Get one from the Market."]);
 for(const q of free.slice(0,30))btn(S.al.ia+"-"+(101+S.planes.indexOf(q))+" · "+typeOf(q),()=>{const used=new Set(on.flatMap(o=>daysOf(o,km)));let days=[0,1,2,3,4,5,6].filter(d=>!used.has(d));
 if(!days.length){const big=on.reduce((a,b)=>daysOf(b,km).length>daysOf(a,km).length?b:a),all=daysOf(big,km);days=all.filter((d,i)=>i%2);if(!days.length){msg.textContent="Every day already has its own aircraft.";return}big.days=all.filter((d,i)=>!(i%2))}
@@ -709,7 +719,7 @@ slotCard(p,box,card,btn);card(["b",p.type||"Airbus A320neo"],["small",T(p).seats
 else btn("✈ Assign aircraft",()=>go({step:"pick"}))}
 else if(R.tab=="aircraft"){if(!p)card(["p","Assign an aircraft first."]);else crewTab(k,from,km,fn,add,card,btn)}
 else if(R.tab=="manage"){if(!p)card(["p","Assign an aircraft first."]);else{const seats=T(p).seats,days=daysOf(p,km).filter(d=>hasDay(p,d)).length;card(["b",p.type||"Airbus A320neo"],["small",seats+" seats"]);
-for(const [i,x,y,key,hour] of [[0,from,k,"f",out],[1,k,from,"fb",(out+air+turn/60)%24]]){const fare=p[key]||p.f;let load=0;for(let n=0;n<200;n++)load+=Math.min(100,rollLoad(dem,seats,hour,fare,fair(km))*loadX(p));const pax=Math.round(seats*load/20000),profit=days*legProfit(pax,seats,fare,km);
+for(const [i,x,y,key,hour] of [[0,from,k,"f",out],[1,k,from,"fb",(out+air+turn/60)%24]]){const fare=p[key]||p.f;const ds=daysOf(p,km).filter(d=>hasDay(p,d)),load=ds.reduce((t,d)=>t+lf(p,weekStart()+d,i==1),0)/(ds.length||1),pax=Math.round(seats*load/100),profit=days*legProfit(pax,seats,fare,km);
 add("h3",fn[i]+" · "+x+" → "+y);const c=card(["p","Weekly passengers: about "+pax*days+" / "+seats*days+" seats"],["b","Weekly profit: "+money(profit)]),r=add("div","","row",c),step_=Math.max(1,Math.round(fair(km)/20)),set=v=>{p[key]=Math.max(1,v);changed()};
 btn("−",()=>set(fare-step_),r,"");add("b",money(fare),"",r);btn("+",()=>set(fare+step_),r,"")}
 if(!p.own)card(["small","Lease: "+money(T(p).day*7)+" a week, not included above."]);
@@ -798,9 +808,13 @@ for(const len of[1,2,4]){const rate=Math.round(price(k)*1.5*TERMS[len]);btn("Lea
 for(const x of Object.keys(B.held).filter(x=>parts(x)[0]==code&&x!=k).slice(0,6)){const fee=Math.max(1000,price(k)-price(x));btn("Swap my "+slotName(x)+" · fee "+money(fee),()=>{if(!pay(fee))return;const keep=B.perm[x]||B.bought[x];if(!--B.held[x])delete B.held[x],delete B.perm[x],delete B.bought[x];grant(k);if(keep)B.bought[k]=1;B.sold[id]=1;done()},box)}}}}
 function slotCard(p,box,card,btn){slotPanel(ends(p),card,btn,routeDraw,p)}
 // expected load factor for one day, both directions
-const dayLoad=(p,d,km)=>Math.min(100,baseLoad(p,d,km)*loadX(p));
-function baseLoad(p,d,km){const dem=demand(p.r,p.h||S.al.hub),seats=T(p).seats,out=timeOf(p,d),at=h=>{h=Math.floor(h)%24;const want=dem*HOURS[h];return Math.min(100,(25+45*dem/(dem+80)+25*want/(want+seats))*Math.min(1.15,Math.pow(fair(km)/p.f,1.3))*(.3+.7*HOURS[h]))};
-return Math.round(Math.min(100,(at(out)+at(out+airTime(km)+turnOf(p,km)/60))/2*DOW[d%7]))}
+const weekStart=()=>Math.floor((S.day-1)/7)*7;
+// load factor 0-100 for one flight on one game day: demand, fare, departure time, satisfaction and daily luck
+function lf(p,day,back){const h=p.h||S.al.hub,km=dist(p.r,h),dem=demand(p.r,h),seats=T(p).seats,out=timeOf(p,day%7),hour=Math.floor(back?out+airTime(km)+turnOf(p,km)/60:out)%24,
+tod=.2+.8*Math.max(0,(HOURS[hour]-.4)/.65),base=(35+45*dem/(dem+80)+20*dem/(dem+seats))*Math.min(1.15,Math.pow(fair(km)/(back&&p.fb||p.f||fair(km)),1.3))*tod*(DOW[day%7]||1)*loadX(p);
+let n=day*31+S.planes.indexOf(p)*7+(back?3:0);for(const c of h+p.r)n=(n*33+c.charCodeAt(0))%100003;
+return Math.round(Math.max(0,Math.min(100,base+(rnd(n)+rnd(n+1)+rnd(n+2)-1.5)*20)))}
+const dayLoad=(p,d,km)=>Math.round((lf(p,weekStart()+d,0)+lf(p,weekStart()+d,1))/2);
 function crewTab(k,from,km,fn,add,card,btn){
 const here=q=>(q.h||S.al.hub)==from,on=S.planes.filter(q=>q.r==k&&here(q)),pool=[...on,...S.planes.filter(q=>!q.r&&here(q)&&T(q).rg>=km).slice(0,30)],lead=on[0],air=airTime(km);
 const name=q=>S.al.ia+"-"+(101+S.planes.indexOf(q)),who=d=>on.find(q=>daysOf(q,km).includes(d)),say=t=>{msg.textContent=t};
