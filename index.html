@@ -203,7 +203,7 @@ document.head.insertAdjacentHTML("beforeend","<style>.picker{display:flex;align-
 const money=n=>(n<0?"-":"")+"£"+Math.abs(Math.round(n)).toLocaleString("en-GB");
 const fair=d=>Math.round(30+d*.09);
 const CAP=25e7,signed=n=>(n>=0?"+":"")+money(n);
-function estimate(){let income=0,cost=0;for(const p of S.planes){const t=T(p);if(!p.own)cost+=7*t.day;if(!p.r||!A[p.r])continue;const h=p.h||S.al.hub,km=dist(p.r,h),days=daysOf(p,km);
+function estimate(){let income=0,cost=0;for(const p of S.planes){const t=T(p);if(!p.own)cost+=7*t.day;if(!A[p.h||S.al.hub]||!p.r||!A[p.r])continue;const h=p.h||S.al.hub,km=dist(p.r,h),days=daysOf(p,km);
 for(const d of days){if(!hasDay(p,d))continue;const pax=t.seats*dayLoad(p,d,km)/100;income+=2*pax*p.f*t.mult;cost+=2*(pax*p.f*t.mult-legProfit(pax,t.seats,p.f*t.mult,km))+(p.own?0:2*reserve(typeOf(p))*airTime(km))+2*wifiOf(p.cfg)[2];income+=0}}return{income,cost,net:income-cost}}
 function money_(){if(!S?.al)return;const e=estimate();$("money").innerHTML="";$("money").append(el("b",unlimited()?"Unlimited":money(S.cash)),el("span",signed(e.net)+"/week",e.net<0?"bad":"good"))}
 function bank(){const box=$("bank"),e=estimate(),loan=S.loan||0;box.innerHTML="";const card=(t,v,cls)=>{const c=el("div","","card");c.append(el("small",t),el("b",v,cls));box.append(c)};
@@ -440,8 +440,8 @@ WEEK.forEach((n,i)=>{const b=el("button",n,d.days.includes(i)?"on":"");b.type="b
 const a=el("label","Departure","f"),c=el("label","Turnaround","f");a.append(time);c.append(turn);box.append(a,c,days)};draw();return box}
 const DOW=[1,.92,.93,.99,1.1,.94,1.07];
 // profit is the load factor's share of a full plane's profit; a fare that can't cover a full plane still loses
-function legProfit(pax,seats,fare,km){const cost=(km*18+1500)*(.1+.9*seats/180)/2*(S?.opt?.fuel||1),max=seats*fare-cost;return max>0?max*pax/seats:pax*fare-cost}
-function rollLoad(dem,seats,hour,fare,best,day){dem*=S?.opt?.demand||1;const want=dem*HOURS[Math.floor(hour)%24],target=(25+45*dem/(dem+80)+25*want/(want+seats))*Math.min(1.15,Math.pow(best/fare,S?.opt?.price||1.3))*(.3+.7*HOURS[Math.floor(hour)%24]);
+function legProfit(pax,seats,fare,km){const cost=(km*18+1500)*(.1+.9*seats/180)/2,max=seats*fare-cost;return max>0?max*pax/seats:pax*fare-cost}
+function rollLoad(dem,seats,hour,fare,best,day){const want=dem*HOURS[Math.floor(hour)%24],target=(25+45*dem/(dem+80)+25*want/(want+seats))*Math.min(1.15,Math.pow(best/fare,1.3))*(.3+.7*HOURS[Math.floor(hour)%24]);
 return Math.round(Math.max(0,Math.min(100,target*(DOW[day]||1)+(Math.random()+Math.random()+Math.random()-1.5)*22)))}
 $("next").onclick=()=>{let total=0;const left={};S.planes.forEach(p=>{const t=T(p),km=p.r?dist(p.r,p.h):0;let profit=p.own?0:-t.day,log=[];if(km&&daysOf(p,km).includes(weekday())){const dem=demand(p.r,p.h),out=p.t??15,back=(out+airTime(km)+turnOf(p,km)/60)%24;
 for(const [way,hour] of [["o",out],["b",back]]){const key=(p.h||S.al.hub)+p.r+way;left[key]??=Math.round(dem*1.3);const roll=rollLoad(dem,t.seats,hour,p.f,fair(km)),pax=Math.min(Math.round(t.seats*roll/100),left[key]);left[key]-=pax;profit+=pax*p.f-(km*18+1500)*(.1+.9*t.seats/180)/2;
@@ -623,7 +623,7 @@ shop("Airbus");for(const b of document.querySelectorAll("#dock button"))b.onclic
 function runLeg(p,day,back){if(!hasDay(p,day%7)){p.last=WEEK[day%7]+" cancelled: "+(curfew(p,day%7)?curfew(p,day%7)+" night curfew":"no slot");return}const t=T(p),h=p.h||S.al.hub,km=dist(p.r,h),out=timeOf(p,day),turnAt=out+airTime(km)+turnOf(p,km)/60,hour=back?turnAt%24:out,dem=demand(p.r,h),key=day+h+p.r+(back?"b":"o"),pool=S.pool||={};
 pool[key]??=Math.round(dem*1.3);const pax=Math.min(Math.round(t.seats*rollLoad(dem,t.seats,hour,back&&p.fb||p.f,fair(km),day%7)/100),pool[key]);pool[key]-=pax;
 // a short turnaround leaves no slack, so the return leg is more often an hour or more late
-const late=Math.random()<(back?Math.max(.03,.12-(turnOf(p,km)-minTurn(p,km))*.0015):.04)*(S.stn?.[back?p.r:p.h||S.al.hub]?.own?.5:1);const profit=legProfit(pax,t.seats,(back&&p.fb||p.f)*t.mult,km)-(p.own?0:reserve(typeOf(p))*airTime(km))-wifiOf(p.cfg)[2];S.cash+=profit;
+const late=Math.random()<(back?Math.max(.03,.12-(turnOf(p,km)-minTurn(p,km))*.0015):.04);const profit=legProfit(pax,t.seats,(back&&p.fb||p.f)*t.mult,km)-(p.own?0:reserve(typeOf(p))*airTime(km))-wifiOf(p.cfg)[2];S.cash+=profit;
 for(const [c,at] of back?[[p.r,turnAt],[h,turnAt+airTime(km)]]:[[h,out],[p.r,out+airTime(km)]])if(LEVEL3.has(c)){const x=(day%7*24+at)%168,sk=key(c,Math.floor(x/24),Math.floor(x%24)),B=slotBank();B.flown[sk]=(B.flown[sk]||0)+1;if(late)(B.missed||={})[sk]=(B.missed[sk]||0)+1}
 p.last=WEEK[day%7]+" "+clock(hour)+(back?" back: ":" out: ")+Math.round(pax/t.seats*100)+"% full ("+pax+"/"+t.seats+") · "+money(profit)+(late?" · delayed, missed slot time":"")}
 let shownDay=-1;
@@ -715,14 +715,14 @@ function room(k){const [c,d,h]=parts(k),f=freeSlots(c,d+7*(season()%3),h);return
 const needKeys=p=>moves(p).map(x=>key(...x));
 // night curfews on scheduled take-offs and landings
 const CURFEW={FRA:[23,5],ZRH:[23.5,6],SYD:[23,6]};
-function curfew(p,d,out=timeOf(p,d)){if(S.opt?.nights===false||!p.r||!A[p.r])return null;const h=p.h||S.al.hub,km=dist(p.r,h),air=airTime(km),back=out+air+turnOf(p,km)/60;
+function curfew(p,d,out=timeOf(p,d)){if(!A[p.h||S.al.hub]||!p.r||!A[p.r])return null;const h=p.h||S.al.hub,km=dist(p.r,h),air=airTime(km),back=out+air+turnOf(p,km)/60;
 for(const [c,at] of [[h,out],[p.r,out+air],[p.r,back],[h,back+air]]){const w=CURFEW[c],t=at%24;if(w&&(t>=w[0]||t<w[1]))return c}return null}
 const dayKeys=(p,d)=>needKeys({...p,days:[d]});
 // slots are claimed flight by flight, so a missing slot cancels only that day
-function claims(){const used={},ok=new Map;for(const p of S.planes){if(!p.r||!A[p.r])continue;const good=new Set;for(const d of daysOf(p,dist(p.r,p.h||S.al.hub))){if(curfew(p,d))continue;const need={};for(const k of dayKeys(p,d))need[k]=(need[k]||0)+1;
+function claims(){const used={},ok=new Map;for(const p of S.planes){if(!A[p.h||S.al.hub]||!p.r||!A[p.r])continue;const good=new Set;for(const d of daysOf(p,dist(p.r,p.h||S.al.hub))){if(curfew(p,d))continue;const need={};for(const k of dayKeys(p,d))need[k]=(need[k]||0)+1;
 if(Object.keys(need).every(k=>(used[k]||0)+need[k]<=total(k))){good.add(d);for(const k in need)used[k]=(used[k]||0)+need[k]}}ok.set(p,good)}return{used,ok}}
 const hasDay=(p,d)=>!curfew(p,d)&&(!needsSlots(p)||!!claims().ok.get(p)?.has(d));
-const hasSlots=p=>!p.r||!A[p.r]||daysOf(p,dist(p.r,p.h||S.al.hub)).every(d=>hasDay(p,d));
+const hasSlots=p=>!A[p.h||S.al.hub]||!p.r||!A[p.r]||daysOf(p,dist(p.r,p.h||S.al.hub)).every(d=>hasDay(p,d));
 // what one flying day still lacks if it departs "shift" hours later
 function lacking(p,d,shift){const q={...p,days:[d],times:{[d]:(timeOf(p,d)+shift+24)%24}},used=claims().used,mine=claims().ok.get(p)?.has(d)?dayKeys(p,d):[];
 return needKeys(q).filter(k=>total(k)-(used[k]||0)+(mine.includes(k)?1:0)<1)}
@@ -795,53 +795,4 @@ const show=()=>{if(!S?.al){box.textContent="";return}
 const hours=S.clock==null?((S.day||1)-1)*24:S.clock+Math.min(Date.now()-S.seen,6048e5)/36e5*7,d=Math.floor(hours/24),n=Math.floor(d/SEASON),mins=Math.floor(hours%24*60),two=x=>String(x).padStart(2,"0");
 box.innerHTML="";box.append(el("b",WEEK[d%7]+" "+two(Math.floor(mins/60))+":"+two(mins%60)),el("span",(n%2?"Winter":"Summer")+" · Year "+(Math.floor(n/2)+1)+" · Week "+(Math.floor(d%(SEASON*2)/7)+1)+" · Day "+(d+1)))};
 show();setInterval(show,1000)}
-</script>
-<style>
-#hqb{position:fixed;right:12px;bottom:calc(var(--bot) + 96px);z-index:25;width:auto;margin:0;padding:12px 18px;border-radius:30px;background:#0f9d8a;color:#fff;font-weight:700}
-#hq{position:fixed;inset:0;z-index:28;overflow-y:auto;background:var(--bg);color:var(--t);padding:calc(var(--top) + 12px) 14px calc(var(--bot) + 40px)}
-#hq[hidden],#hqb[hidden]{display:none}
-#hq button{width:auto;margin:0;padding:9px 13px}#hq button.on{background:#0f9d8a;color:#fff}
-#hq .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-#hq .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
-#hq .ln{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
-#hq .hrs{display:flex;gap:2px;align-items:flex-end;height:60px}#hq .hrs i{flex:1;background:#0f9d8a;border-radius:2px;min-height:2px}
-</style>
-<script>
-(()=>{
-let tab="Dashboard",station=null,note="";
-const b=document.body.appendChild(el("button","☰ HQ")),v=document.body.appendChild(el("div"));b.id="hqb";v.id="hq";v.hidden=true;
-const add=(tag,text,cls,to)=>{const e=el(tag,text,cls);to.append(e);return e};
-const box=title=>{const c=add("div","","box",v);if(title)add("b",title,"",c);return c},line=(c,a,z)=>{const r=add("div","","ln",c);add("span",a,"",r);add("span",z,"",r)};
-const btn=(to,text,fn,on)=>{const x=add("button",text,on?"on":"",to);x.type="button";x.onclick=fn;return x};
-const stn=c=>(S.stn||={})[c]||={own:false,stands:0};
-const mine=()=>S.planes.filter(p=>p.r&&A[p.r]);
-// every take-off and landing at one airport over the week
-function traffic(code){const out=[];for(const p of mine()){const h=p.h||S.al.hub,km=dist(p.r,h),air=airTime(km);for(const d of daysOf(p,km)){if(!hasDay(p,d))continue;const t=timeOf(p,d),back=t+air+turnOf(p,km)/60;
-for(const [c,at,kind,other] of [[h,t,"Departs",p.r],[p.r,t+air,"Arrives",h],[p.r,back,"Departs",h],[h,back+air,"Arrives",p.r]])if(c==code)out.push({d:(d+Math.floor(at/24))%7,at:at%24,kind,other,type:typeOf(p)})}}return out}
-const needed=code=>{const n={};for(const m of traffic(code)){const k=m.d+":"+Math.floor(m.at);n[k]=(n[k]||0)+1}return Math.max(0,...Object.values(n))};
-const airports=()=>[...new Set([S.al.hub,...mine().flatMap(p=>[p.h||S.al.hub,p.r])])];
-const fees=()=>airports().reduce((t,c)=>{const s=stn(c);return t+(s.own?4000:0)+s.stands*600+Math.max(0,needed(c)-s.stands)*900},0);
-// ground fees fall due once per game week
-function bill(){if(!S?.al||!Object.keys(A).length)return;const w=Math.floor((S.day||1)/7);if(S.feeWeek==null)S.feeWeek=w;if(w>S.feeWeek){S.cash-=fees()*(w-S.feeWeek);S.feeWeek=w;save();head()}}
-function nextWeek(){if(!Object.keys(A).length)return;tick();const cash=S.cash;S.seen-=864e5;tick();bill();save();head();
-note="A week passed. "+(unlimited()?"Cash is unlimited.":"Cash changed by "+money(S.cash-cash)+".")+" "+mine().filter(p=>!hasSlots(p)).length+" aircraft have cancelled flights.";draw()}
-function draw(){v.innerHTML="";const top=add("div","","bar",v);btn(top,"Close",()=>{v.hidden=true});btn(top,"Next week ▶▶",nextWeek);
-const tabs=add("div","","bar",v);for(const t of ["Dashboard","Markets","Stations","Difficulty"])btn(tabs,t,()=>{tab=t;station=null;draw()},tab==t);
-if(!Object.keys(A).length){add("p","Airports are still loading.","",v);return}
-if(note)add("div",note,"box",v);
-if(tab=="Dashboard"){const e=estimate(),c=box("Your airline");line(c,"Cash",unlimited()?"Unlimited":money(S.cash));line(c,"Estimated weekly result",money(e.net));line(c,"Ground fees a week",money(fees()));line(c,"Aircraft",S.planes.length+" ("+mine().length+" on routes)");
-const a=box("Needs attention"),idle=S.planes.length-mine().length,bad=mine().filter(p=>!hasSlots(p));if(idle)line(a,"Aircraft with no route",String(idle));for(const p of bad.slice(0,10))line(a,(p.h||S.al.hub)+" to "+p.r,"flights cancelled");if(!idle&&!bad.length)add("p","Nothing to fix.","",a)}
-if(tab=="Markets"){const flown=new Set(mine().map(p=>p.r)),c=box("Demand from "+S.al.hub);add("small","Passengers a day, biggest first","",c);
-Object.keys(A).filter(k=>k!=S.al.hub&&A[k].s==3).map(k=>[k,demand(k)]).sort((x,y)=>y[1]-x[1]).slice(0,30).forEach(([k,d])=>line(c,k+" · "+A[k].n+" · "+dist(k).toLocaleString("en-GB")+" km",d+(flown.has(k)?" · yours":"")))}
-if(tab=="Stations"&&!station){const c=box("Your stations");for(const code of airports()){const r=add("div","","ln",c);btn(r,code,()=>{station=code;draw()});add("span",stn(code).stands+" / "+needed(code)+" stands","",r)}}
-if(tab=="Stations"&&station){const code=station,s=stn(code),moves_=traffic(code),today=(S.day-1)%7;btn(v,"‹ Stations",()=>{station=null;draw()});
-const f=box(code+" · "+(A[code].n||""));line(f,"Slot controlled",LEVEL3.has(code)?"Yes":"No");const w=CURFEW[code];line(f,"Night curfew",w&&S.opt?.nights!==false?clock(w[0])+" to "+clock(w[1]):"None");
-const g=box("Movements by hour, whole week"),hr=Array(24).fill(0);for(const m of moves_)hr[Math.floor(m.at)]++;const bars=add("div","","hrs",g),peak=Math.max(1,...hr);for(const n of hr){const i=add("i","","",bars);i.style.height=n/peak*100+"%"}add("small","00:00 to 24:00","",g);
-const bd=box("Today’s board · "+WEEK[today]),list=moves_.filter(m=>m.d==today).sort((x,y)=>x.at-y.at);for(const m of list)line(bd,clock(m.at)+" "+m.kind+" · "+m.other,m.type);if(!list.length)add("p","No flights today.","",bd);
-const st=box("Stands: "+s.stands+" leased, "+needed(code)+" needed");add("small","£600 a week each. Each missing stand costs £900 a week in apron fees.","",st);const r=add("div","","bar",st);btn(r,"Lease one",()=>{s.stands++;save();draw()});btn(r,"Release one",()=>{s.stands=Math.max(0,s.stands-1);save();draw()});
-const h=box("Ground handling"),r2=add("div","","bar",h);btn(r2,"Contracted",()=>{s.own=false;save();draw()},!s.own);btn(r2,"Own staff £4,000 a week",()=>{s.own=true;save();draw()},s.own);add("small","Your own staff halve the chance of a late departure from here.","",h)}
-if(tab=="Difficulty"){for(const [key,title,opts] of [["demand","Demand",[["Low",.75],["Normal",1],["High",1.25]]],["price","Price sensitivity",[["Easy",.8],["Normal",1.3],["Hard",1.8]]],["fuel","Running and fuel costs",[["Cheap",.85],["Normal",1],["High",1.25]]],["nights","Night curfews",[["On",true],["Off",false]]]]){
-const c=box(title),r=add("div","","bar",c),now=S.opt?.[key]??(key=="price"?1.3:key=="nights"?true:1);for(const [t,val] of opts)btn(r,t,()=>{(S.opt||={})[key]=val;save();draw()},now===val)}}}
-b.onclick=()=>{if(!S?.al)return;note="";v.hidden=false;draw()};
-setInterval(()=>{b.hidden=!S?.al;bill()},2000)})();
 </script>
